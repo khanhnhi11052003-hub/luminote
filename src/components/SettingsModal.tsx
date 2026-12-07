@@ -143,7 +143,7 @@ export function SettingsModal({
                 setDraft(e.target.value);
                 setTestResult(null);
               }}
-              placeholder="AIzaSy..."
+              placeholder="AIzaSy... hoặc AQ.Ab8..."
               className="font-mono-badge w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20"
             />
             <p className="text-[11px] text-[#64748B]">

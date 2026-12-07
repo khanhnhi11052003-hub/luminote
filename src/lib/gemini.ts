@@ -19,17 +19,64 @@ interface GeneratedStudyBundle {
   slideDeck: SlideDeck;
 }
 
-function getGeminiClient(overrideKey?: string): { client: GoogleGenAI | null; model: string } {
+const FALLBACK_MODELS = [
+  "gemini-2.5-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-2.0-flash",
+];
+
+function getGeminiClient(overrideKey?: string): {
+  client: GoogleGenAI | null;
+  model: string;
+  isVertexExpress: boolean;
+} {
   const apiKey = (overrideKey || process.env.GEMINI_API_KEY || "").trim();
   const model = (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
-  if (!apiKey) return { client: null, model };
-  return { client: new GoogleGenAI({ apiKey }), model };
+  if (!apiKey) return { client: null, model, isVertexExpress: false };
+
+  // Khóa bắt đầu bằng "AQ." là khóa Vertex AI Express Mode của Google Cloud
+  const isVertexExpress = apiKey.startsWith("AQ.");
+  const client = isVertexExpress
+    ? new GoogleGenAI({ vertexai: true, apiKey })
+    : new GoogleGenAI({ apiKey });
+
+  return { client, model, isVertexExpress };
+}
+
+async function generateWithFallback(
+  client: GoogleGenAI,
+  preferredModel: string,
+  params: Omit<Parameters<GoogleGenAI["models"]["generateContent"]>[0], "model">
+) {
+  const candidates = [
+    preferredModel,
+    ...FALLBACK_MODELS.filter((m) => m !== preferredModel),
+  ];
+  let lastErr: unknown;
+  for (const m of candidates) {
+    try {
+      const res = await client.models.generateContent({
+        ...params,
+        model: m,
+      });
+      return { res, usedModel: m };
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      // Chỉ thử model dự phòng nếu model hiện tại báo 404 / không còn hỗ trợ tài khoản mới
+      if (msg.includes("404") || msg.includes("NOT_FOUND") || msg.includes("no longer available")) {
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
 }
 
 export async function verifyGeminiApiKey(
   overrideKey?: string
 ): Promise<{ ok: boolean; model: string; message: string }> {
-  const { client, model } = getGeminiClient(overrideKey);
+  const { client, model, isVertexExpress } = getGeminiClient(overrideKey);
   if (!client) {
     return {
       ok: false,
@@ -38,15 +85,16 @@ export async function verifyGeminiApiKey(
     };
   }
   try {
-    const res = await client.models.generateContent({
-      model,
+    const { res, usedModel } = await generateWithFallback(client, model, {
       contents: "Trả lời đúng 1 từ: OK",
     });
     if (res.text) {
       return {
         ok: true,
-        model,
-        message: `Kết nối thành công với Google Gemini (${model})!`,
+        model: usedModel,
+        message: `Kết nối thành công với Google Gemini (${usedModel}${
+          isVertexExpress ? " • Vertex Express" : ""
+        })!`,
       };
     }
     return {
@@ -56,10 +104,20 @@ export async function verifyGeminiApiKey(
     };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Không thể xác thực API Key.";
+    if (msg.includes("SERVICE_DISABLED") || msg.includes("aiplatform.googleapis.com")) {
+      const urlMatch = msg.match(/https:\/\/console\.developers\.google\.com\/apis\/api\/aiplatform\.googleapis\.com\/overview\?project=\d+/);
+      return {
+        ok: false,
+        model,
+        message: `Khóa AQ. của bạn hợp lệ, nhưng bạn cần bấm nút ENABLE (Bật Vertex AI API) một lần tại Google Cloud Console${
+          urlMatch ? `: ${urlMatch[0]}` : ""
+        } rồi đợi ~1 phút và bấm Kiểm tra lại!`,
+      };
+    }
     return {
       ok: false,
       model,
-      message: `Lỗi xác thực Gemini API: ${msg.slice(0, 140)}`,
+      message: `Lỗi xác thực Gemini API: ${msg.slice(0, 180)}`,
     };
   }
 }
@@ -83,8 +141,7 @@ export async function extractTextFromMediaWithGemini(params: {
     ? `Hãy nghe file ghi âm bài giảng "${fileName}" và bóc băng (transcribe) chi tiết, mạch lạc sang tiếng Việt, chia thành các mốc [Đoạn 1], [Đoạn 2]... và nhấn mạnh các ý quan trọng giảng viên lưu ý.`
     : `Hãy đọc và số hóa (OCR) toàn bộ chữ viết tay, chữ in, công thức và sơ đồ trong ảnh "${fileName}" sang văn bản tiếng Việt rõ ràng, đánh dấu đầu đoạn là [Trang 1].`;
 
-  const response = await client.models.generateContent({
-    model,
+  const { res: response } = await generateWithFallback(client, model, {
     contents: [
       {
         inlineData: {
@@ -216,8 +273,7 @@ TÀI LIỆU GỐC (${sourceName}):
 ${clippedText}
 """`;
 
-      const response = await client.models.generateContent({
-        model,
+      const { res: response } = await generateWithFallback(client, model, {
         contents: prompt,
         config: {
           responseMimeType: "application/json",
@@ -463,8 +519,7 @@ ${recentHistory}
 
 Câu hỏi mới của người học: ${userMessage}`;
 
-      const response = await client.models.generateContent({
-        model,
+      const { res: response } = await generateWithFallback(client, model, {
         contents: prompt,
         config: { temperature: 0.5 },
       });
