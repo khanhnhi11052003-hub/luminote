@@ -242,13 +242,19 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
             showSourcePane ? "lg:col-span-7 space-y-5" : "lg:col-span-12 space-y-5"
           }
         >
-          {/* Executive Summary */}
-          <div className="rounded-2xl bg-gradient-to-br from-[#0F766E] via-[#0D9488] to-[#1E3A5F] p-6 sm:p-7 text-white shadow-sm">
-            <div className="flex items-center gap-2 text-teal-100 font-heading text-xs font-bold uppercase tracking-wider mb-2">
-              <BookOpen className="h-4 w-4 text-[#F59E0B]" />
+          {/* Calm Executive Summary Callout */}
+          <div
+            className="lumi-card p-6 sm:p-7 space-y-2"
+            style={{
+              borderLeftWidth: "3px",
+              borderLeftColor: "#0D9488",
+            }}
+          >
+            <div className="flex items-center gap-2 text-[#0D9488] font-heading text-xs font-bold uppercase tracking-wider">
+              <BookOpen className="h-4 w-4" />
               Tóm tắt cốt lõi
             </div>
-            <p className="text-sm sm:text-base leading-relaxed text-white/95">
+            <p className="text-sm sm:text-[15px] leading-relaxed">
               {outline.summary}
             </p>
           </div>
@@ -264,10 +270,6 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
                     <div
                       key={sec.id}
                       className="lumi-card-interactive overflow-hidden"
-                      style={{
-                        borderLeftWidth: "4px",
-                        borderLeftColor: isEnrichment ? "#0D9488" : "#1D4ED8",
-                      }}
                     >
                       <div className="grid grid-cols-1 md:grid-cols-12">
                         {/* Cue Column */}

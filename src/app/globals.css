@@ -17,11 +17,11 @@
    ========================================================================== */
 
 :root {
-  --lumi-bg: #F8FAFC;
+  --lumi-bg: #F7F8FA;
   --lumi-card: #FFFFFF;
-  --lumi-card-muted: #F1F5F9;
-  --lumi-border: #E2E8F0;
-  --lumi-navy: #1E3A5F;
+  --lumi-card-muted: #F8FAFC;
+  --lumi-border: rgba(15, 23, 42, 0.085);
+  --lumi-navy: #0F172A;
   --lumi-text: #1E293B;
   --lumi-muted: #64748B;
   --lumi-teal: #0D9488;
@@ -29,40 +29,40 @@
   --lumi-amber: #F59E0B;
   --lumi-amber-hover: #D97706;
 
-  --lumi-font-size: 15.5px;
+  --lumi-font-size: 15px;
   --lumi-line-height: 1.65;
-  --lumi-radius: 1rem; /* rounded-2xl = 16px */
-  --lumi-btn-min-h: 40px;
-  --lumi-shadow-soft: 0 6px 24px -6px rgba(30, 58, 95, 0.08), 0 2px 6px -2px rgba(13, 148, 136, 0.04);
-  --lumi-shadow-hover: 0 12px 28px -6px rgba(30, 58, 95, 0.13), 0 4px 10px -2px rgba(13, 148, 136, 0.08);
+  --lumi-radius: 0.875rem; /* 14px sleek modern radius */
+  --lumi-btn-min-h: 38px;
+  --lumi-shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -12px rgba(15, 23, 42, 0.07);
+  --lumi-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 12px 26px -12px rgba(15, 23, 42, 0.1);
 }
 
-/* 1. Chế độ Sinh viên (Student) — 15.5px, rounded-2xl, năng động */
+/* 1. Chế độ Sinh viên (Student) — 15px, tinh tế, hỗ trợ Light/Dark */
 [data-role="student"] {
-  --lumi-bg: #F8FAFC;
+  --lumi-bg: #F7F8FA;
   --lumi-card: #FFFFFF;
-  --lumi-card-muted: #F1F5F9;
-  --lumi-border: #E2E8F0;
-  --lumi-navy: #1E3A5F;
+  --lumi-card-muted: #F8FAFC;
+  --lumi-border: rgba(15, 23, 42, 0.085);
+  --lumi-navy: #0F172A;
   --lumi-text: #1E293B;
   --lumi-muted: #64748B;
-  --lumi-font-size: 15.5px;
+  --lumi-font-size: 15px;
   --lumi-line-height: 1.65;
-  --lumi-radius: 1rem; /* 16px = rounded-2xl */
-  --lumi-btn-min-h: 40px;
+  --lumi-radius: 0.875rem;
+  --lumi-btn-min-h: 38px;
 }
 
-/* Chế độ Sinh viên — Dark Mode (Xanh Navy đêm dịu mắt, KHÔNG tím neon hay đen u ám) */
+/* Chế độ Sinh viên — Dark Mode (Linear Slate-Navy dịu mắt) */
 [data-role="student"][data-theme="dark"] {
-  --lumi-bg: #0F1D2E;
-  --lumi-card: #15273D;
-  --lumi-card-muted: #1C324D;
-  --lumi-border: #264366;
-  --lumi-navy: #F1F5F9;
+  --lumi-bg: #0B1120;
+  --lumi-card: #111827;
+  --lumi-card-muted: #162032;
+  --lumi-border: rgba(255, 255, 255, 0.09);
+  --lumi-navy: #F8FAFC;
   --lumi-text: #E2E8F0;
   --lumi-muted: #94A3B8;
-  --lumi-shadow-soft: 0 8px 26px -6px rgba(4, 12, 24, 0.45);
-  --lumi-shadow-hover: 0 14px 32px -6px rgba(4, 12, 24, 0.6);
+  --lumi-shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+  --lumi-shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
 /* 2. Chế độ Giảng viên (Lecturer) — 15px, sáng sạch, rounded-xl, tối ưu bảng biểu */

@@ -152,10 +152,10 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={() => goToWorkspace(role)}
-              className="whitespace-nowrap inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] text-[#1E3A5F] font-heading text-xs sm:text-sm font-extrabold shadow-sm hover:-translate-y-0.5 transition-all"
+              className="whitespace-nowrap inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white font-heading text-xs sm:text-sm font-semibold shadow-sm hover:-translate-y-0.5 transition-all"
             >
               <span>Bắt đầu học miễn phí</span>
-              <ArrowRight className="h-4 w-4 shrink-0" />
+              <ArrowRight className="h-4 w-4 text-[#F59E0B] shrink-0" />
             </button>
           </div>
         </div>

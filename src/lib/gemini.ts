@@ -336,7 +336,10 @@ ${textForPrompt}
       };
     } catch (err) {
       console.error("[LumiNote Gemini Error]", err);
-      // Fall through to smart local demo generator if API fails
+      const errMsg = err instanceof Error ? err.message : String(err);
+      throw new Error(
+        `Gemini AI tạm thời gặp lỗi khi biên soạn (${errMsg.slice(0, 120)}). Vui lòng thử bấm lại sau vài giây!`
+      );
     }
   }
 

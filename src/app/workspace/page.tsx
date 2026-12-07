@@ -8,7 +8,6 @@ import {
   BookOpen,
   Layers,
   Presentation,
-  Settings,
   Trash2,
   FileText,
   GraduationCap,
@@ -236,31 +235,31 @@ export default function WorkspacePage() {
   const visibleTabs = [
     {
       id: "outline" as const,
-      label: "1. Đề cương thông minh",
+      label: "Đề cương",
       icon: <BookOpen className="h-4 w-4" />,
       roles: ["student", "lecturer", "parent"] as UserRole[],
     },
     {
       id: "practice" as const,
-      label: "2. Flashcard & Quiz",
+      label: "Flashcard & Quiz",
       icon: <Layers className="h-4 w-4" />,
       roles: ["student", "lecturer", "parent"] as UserRole[],
     },
     {
       id: "shorts_podcast" as const,
-      label: "3. LumiShorts & Podcast",
+      label: "Shorts & Podcast",
       icon: <Zap className="h-4 w-4" />,
       roles: ["student"] as UserRole[],
     },
     {
       id: "feynman" as const,
-      label: "4. Dạy lại cho Lumi",
+      label: "Luyện nói Feynman",
       icon: <Mic className="h-4 w-4" />,
       roles: ["student"] as UserRole[],
     },
     {
       id: "slides" as const,
-      label: "5. Studio Slide",
+      label: "Studio Slide",
       icon: <Presentation className="h-4 w-4" />,
       roles: ["student", "lecturer"] as UserRole[],
     },
@@ -272,71 +271,64 @@ export default function WorkspacePage() {
       data-theme={role === "student" ? theme : "light"}
       className="lumi-shell min-h-screen flex flex-col"
     >
-      {/* HEADER */}
+      {/* CALM PRECISION HEADER */}
       <header
-        className="sticky top-0 z-30 border-b backdrop-blur-md px-4 lg:px-6 py-2.5 transition-colors"
+        className="sticky top-0 z-30 h-15 border-b backdrop-blur-md px-4 lg:px-6 flex items-center transition-colors"
         style={{
           backgroundColor: isDarkStudent
-            ? "rgba(21, 39, 61, 0.92)"
+            ? "rgba(11, 17, 32, 0.88)"
             : role === "parent"
-              ? "rgba(255, 253, 249, 0.95)"
-              : "rgba(255, 255, 255, 0.92)",
+              ? "rgba(255, 253, 249, 0.94)"
+              : "rgba(255, 255, 255, 0.88)",
           borderColor: "var(--lumi-border)",
         }}
       >
-        <div className="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div className="max-w-[1640px] w-full mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileMenuOpen((o) => !o)}
-              className="lg:hidden lumi-btn px-2.5 flex items-center justify-center border"
+              className="lg:hidden p-2 rounded-lg border transition"
               style={{
                 borderColor: "var(--lumi-border)",
                 color: "var(--lumi-text)",
               }}
               aria-label="Mở tủ tài liệu"
             >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
 
             <button
               type="button"
               onClick={() => setSidebarCollapsed((c) => !c)}
-              className="hidden lg:inline-flex lumi-btn px-2.5 items-center justify-center border"
-              style={{
-                borderColor: "var(--lumi-border)",
-                color: "var(--lumi-text)",
-              }}
+              className="hidden lg:inline-flex p-2 rounded-lg hover:bg-slate-500/10 transition"
+              style={{ color: "var(--lumi-muted)" }}
               title={sidebarCollapsed ? "Mở rộng Tủ tài liệu" : "Thu gọn Tủ tài liệu"}
             >
               {sidebarCollapsed ? (
-                <PanelLeftOpen className="h-4 w-4 text-[#0D9488]" />
+                <PanelLeftOpen className="h-4 w-4" />
               ) : (
-                <PanelLeftClose className="h-4 w-4 text-[#0D9488]" />
+                <PanelLeftClose className="h-4 w-4" />
               )}
             </button>
 
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#0D9488] to-[#0F766E] flex items-center justify-center shadow-sm">
-                <Lightbulb className="h-5 w-5 text-[#F59E0B] fill-[#F59E0B]/30" />
+            <Link href="/" className="flex items-center gap-2 group">
+              <div className="h-8 w-8 rounded-lg bg-[#0D9488] flex items-center justify-center shadow-2xs">
+                <Lightbulb className="h-4 w-4 text-[#F59E0B] fill-[#F59E0B]/30" />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-heading text-lg font-extrabold tracking-[-0.02em] lumi-heading">
-                    LumiNote
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-heading font-semibold text-[#0D9488]">
-                    <ArrowLeft className="h-3 w-3" />
-                    Trang chủ
-                  </span>
-                </div>
-              </div>
+              <span className="font-heading text-base font-extrabold tracking-[-0.02em] lumi-heading">
+                LumiNote
+              </span>
+              <span className="hidden sm:inline-flex items-center gap-1 text-xs lumi-muted group-hover:text-[#0D9488] transition ml-1">
+                <ArrowLeft className="h-3 w-3" />
+                Trang chủ
+              </span>
             </Link>
           </div>
 
           {/* ROLE SWITCHER */}
           <div
-            className="flex items-center gap-1 p-1 rounded-2xl border shrink-0"
+            className="flex items-center gap-0.5 p-1 rounded-xl border shrink-0"
             style={{
               backgroundColor: "var(--lumi-card-muted)",
               borderColor: "var(--lumi-border)",
@@ -349,10 +341,10 @@ export default function WorkspacePage() {
                   key={r.id}
                   type="button"
                   onClick={() => handleRoleChange(r.id)}
-                  className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-heading font-semibold text-xs sm:text-sm transition-all ${
+                  className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-heading font-semibold text-xs transition-all ${
                     active
-                      ? "bg-[#0D9488] text-white shadow-sm"
-                      : "hover:bg-teal-500/10 lumi-muted"
+                      ? "bg-[#0D9488] text-white shadow-2xs"
+                      : "hover:text-[#0D9488] lumi-muted"
                   }`}
                 >
                   {r.icon}
@@ -363,12 +355,12 @@ export default function WorkspacePage() {
           </div>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {role === "student" && (
               <button
                 type="button"
                 onClick={handleToggleTheme}
-                className="lumi-btn px-2.5 flex items-center justify-center border"
+                className="p-2 rounded-lg border hover:bg-slate-500/8 transition"
                 style={{
                   backgroundColor: "var(--lumi-card)",
                   borderColor: "var(--lumi-border)",
@@ -379,7 +371,7 @@ export default function WorkspacePage() {
                 {theme === "dark" ? (
                   <Sun className="h-4 w-4 text-[#F59E0B]" />
                 ) : (
-                  <Moon className="h-4 w-4 text-[#1E3A5F]" />
+                  <Moon className="h-4 w-4 text-slate-600" />
                 )}
               </button>
             )}
@@ -387,14 +379,18 @@ export default function WorkspacePage() {
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="lumi-btn inline-flex items-center gap-1.5 px-3 border text-xs font-medium"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-heading font-semibold transition hover:border-[#0D9488]"
               style={{
                 backgroundColor: "var(--lumi-card)",
-                borderColor: isGeminiReady ? "#0D9488" : "var(--lumi-border)",
-                color: isGeminiReady ? "#0D9488" : "var(--lumi-text)",
+                borderColor: "var(--lumi-border)",
+                color: "var(--lumi-text)",
               }}
             >
-              <Settings className="h-4 w-4" />
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  isGeminiReady ? "bg-emerald-500" : "bg-amber-400"
+                }`}
+              />
               <span className="hidden md:inline">
                 {isGeminiReady ? "Gemini AI" : "API Key"}
               </span>
@@ -403,10 +399,10 @@ export default function WorkspacePage() {
             <button
               type="button"
               onClick={() => setUploadOpen(true)}
-              className="whitespace-nowrap lumi-btn inline-flex items-center gap-1.5 px-4 bg-[#F59E0B] hover:bg-[#D97706] text-[#1E3A5F] font-heading font-extrabold text-xs sm:text-sm shadow-sm"
+              className="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white font-heading font-semibold text-xs shadow-2xs transition hover:-translate-y-0.5"
             >
-              <Plus className="h-4 w-4 stroke-[2.5] shrink-0" />
-              <span>Tải tài liệu mới</span>
+              <Plus className="h-3.5 w-3.5 text-[#F59E0B] stroke-[2.5] shrink-0" />
+              <span>Tải tài liệu</span>
             </button>
           </div>
         </div>
@@ -592,13 +588,10 @@ export default function WorkspacePage() {
                 <div key="role-student" className="space-y-7">
                   <RoleExtrasBanner role={role} notebook={activeNotebook} />
 
-                  {/* Smooth Pill-Track 5-Tab Bar */}
+                  {/* Clean Zero-Scrollbar Underline Tab Bar */}
                   <div
-                    className="inline-flex items-center gap-1 p-1.5 rounded-2xl border max-w-full overflow-x-auto"
-                    style={{
-                      backgroundColor: "var(--lumi-card-muted)",
-                      borderColor: "var(--lumi-border)",
-                    }}
+                    className="flex items-center gap-1 border-b"
+                    style={{ borderColor: "var(--lumi-border)" }}
                     role="tablist"
                   >
                     {visibleTabs.map((tab) => {
@@ -610,14 +603,17 @@ export default function WorkspacePage() {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setActiveTab(tab.id)}
-                          className={`whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-heading font-semibold text-xs sm:text-[13px] transition-all duration-300 ease-out ${
+                          className={`relative whitespace-nowrap inline-flex items-center gap-2 px-3.5 py-2.5 font-heading font-semibold text-xs sm:text-sm transition-colors duration-200 ${
                             active
-                              ? "bg-[#0D9488] text-white shadow-[0_4px_14px_-2px_rgba(13,148,136,0.4)] -translate-y-[1px]"
-                              : "lumi-muted hover:text-[#0D9488] hover:bg-teal-500/8"
+                              ? "text-[#0D9488]"
+                              : "lumi-muted hover:text-[#0F172A]"
                           }`}
                         >
                           {tab.icon}
                           <span>{tab.label}</span>
+                          {active && (
+                            <span className="absolute inset-x-2 -bottom-[1px] h-0.5 rounded-full bg-[#0D9488]" />
+                          )}
                         </button>
                       );
                     })}
@@ -641,7 +637,10 @@ export default function WorkspacePage() {
                     )}
 
                     {activeTab === "shorts_podcast" && (
-                      <ShortsPodcastTab notebook={activeNotebook} />
+                      <ShortsPodcastTab
+                        notebook={activeNotebook}
+                        customApiKey={customApiKey}
+                      />
                     )}
 
                     {activeTab === "feynman" && (

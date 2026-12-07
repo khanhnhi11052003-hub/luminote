@@ -9,6 +9,9 @@
     },
     "src/app/api/chat/route.ts": {
       "maxDuration": 60
+    },
+    "src/app/api/podcast/route.ts": {
+      "maxDuration": 60
     }
   }
 }
