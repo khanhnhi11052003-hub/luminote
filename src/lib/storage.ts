@@ -32,7 +32,20 @@ export function saveNotebooks(notebooks: StudyNotebook[]): void {
   try {
     window.localStorage.setItem(NOTEBOOKS_KEY, JSON.stringify(notebooks));
   } catch {
-    // Ignore quota errors gracefully
+    // Nếu tài liệu quá dài vượt hạn mức ~5MB của localStorage trình duyệt,
+    // giữ nguyên Đề cương/Flashcard/Quiz/Slide và chỉ rút gọn rawText khi lưu cache.
+    try {
+      const compact = notebooks.map((nb) => ({
+        ...nb,
+        rawText:
+          nb.rawText.length > 60000
+            ? nb.rawText.slice(0, 60000) + "\n\n... (Nội dung gốc rất dài đã được rút gọn khi lưu cache trình duyệt)"
+            : nb.rawText,
+      }));
+      window.localStorage.setItem(NOTEBOOKS_KEY, JSON.stringify(compact));
+    } catch {
+      // Ignore gracefully
+    }
   }
 }
 

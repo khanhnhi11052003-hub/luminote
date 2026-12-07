@@ -174,11 +174,33 @@ export async function generateStudyBundle(params: {
   const { client, model } = getGeminiClient(customApiKey);
   const now = new Date().toISOString();
 
-  // Cắt gọn an toàn để tránh vượt giới hạn token ở MVP
-  const clippedText = rawText.slice(0, 28000);
+  // Không giới hạn độ dài văn bản: hỗ trợ trọn vẹn cửa sổ ngữ cảnh lớn của Gemini (tới ~500.000 ký tự).
+  // Nếu tài liệu siêu dài (> 180.000 ký tự), tự động chia đoạn để tóm tắt tinh lọc trước khi tổng hợp.
+  let textForPrompt = rawText;
 
   if (client) {
     try {
+      if (rawText.length > 180000) {
+        const chunkSize = 90000;
+        const chunks: string[] = [];
+        for (let i = 0; i < rawText.length; i += chunkSize) {
+          chunks.push(rawText.slice(i, i + chunkSize));
+        }
+        const distilledParts: string[] = [];
+        for (let i = 0; i < chunks.length; i++) {
+          const { res: partRes } = await generateWithFallback(client, model, {
+            contents: `Hãy trích xuất đầy đủ mọi khái niệm, định nghĩa, số liệu, công thức và ý chính (giữ nguyên mốc [Trang]/[File]) từ phần ${i + 1}/${chunks.length} của tài liệu sau bằng tiếng Việt:\n\n${chunks[i]}`,
+            config: { temperature: 0.2 },
+          });
+          if (partRes.text) {
+            distilledParts.push(partRes.text.trim());
+          }
+        }
+        if (distilledParts.length > 0) {
+          textForPrompt = distilledParts.join("\n\n---\n\n");
+        }
+      }
+
       const prompt = `Bạn là Lumi — chuyên gia thiết kế học liệu chuẩn sư phạm của hệ sinh thái LumiNote (Việt Nam).
 Hãy phân tích tài liệu dưới đây và trả về DUY NHẤT một JSON hợp lệ (không thêm văn bản giải thích ngoài JSON) theo đúng cấu trúc sau:
 
@@ -259,7 +281,7 @@ Yêu cầu bắt buộc:
 
 TÀI LIỆU GỐC (${sourceName}):
 """
-${clippedText}
+${textForPrompt}
 """`;
 
       const { res: response } = await generateWithFallback(client, model, {
@@ -278,7 +300,7 @@ ${clippedText}
         title: parsed.title || sourceName,
         sourceName,
         sourceType,
-        rawText: clippedText,
+        rawText,
         createdAt: now,
         updatedAt: now,
         aiMode: "gemini",
@@ -314,7 +336,7 @@ ${clippedText}
   }
 
   return buildDemoNotebookFromText({
-    rawText: clippedText,
+    rawText,
     sourceName,
     sourceType,
     enrichmentEnabled,

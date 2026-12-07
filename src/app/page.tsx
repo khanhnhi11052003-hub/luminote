@@ -26,7 +26,8 @@ import {
 } from "lucide-react";
 import { StudyNotebook, UserRole } from "@/types/luminote";
 import { createPresetNotebook } from "@/lib/preset-samples";
-import { loadNotebooks, saveNotebooks, saveRole } from "@/lib/storage";
+import { loadCustomApiKey, loadNotebooks, saveNotebooks, saveRole } from "@/lib/storage";
+import { ingestMultipleSources } from "@/lib/client-ingest";
 
 const ROLES: { id: UserRole; label: string; icon: React.ReactNode }[] = [
   { id: "student", label: "Sinh viên", icon: <User className="h-3.5 w-3.5" /> },
@@ -41,6 +42,7 @@ export default function LandingPage() {
   const [role, setRole] = useState<UserRole>("student");
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [previewNb, setPreviewNb] = useState<StudyNotebook | null>(null);
   const [activePresetKey, setActivePresetKey] = useState<string | null>(null);
@@ -66,32 +68,28 @@ export default function LandingPage() {
     setPreviewNb(nb);
   };
 
-  const handleRealFileUpload = async (file: File | null) => {
-    if (!file) return;
+  const handleRealFileUpload = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
     setUploadError(null);
     setUploading(true);
+    setUploadStatus(`Đang xử lý ${fileList.length} tệp...`);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("enrichmentEnabled", "true");
-
-      const res = await fetch("/api/ingest", {
-        method: "POST",
-        body: formData,
+      const notebook = await ingestMultipleSources({
+        files: Array.from(fileList),
+        enrichmentEnabled: true,
+        customApiKey: loadCustomApiKey(),
+        onProgress: (msg) => setUploadStatus(msg),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Không thể đọc file này.");
-      }
-      goToWorkspace(role, data.notebook);
+      goToWorkspace(role, notebook);
     } catch (err) {
       setUploadError(
         err instanceof Error
           ? err.message
-          : "Không thể xử lý file. Hãy thử .pdf, .docx hoặc .txt."
+          : "Không thể xử lý file. Hãy thử .pdf, .docx, .txt hoặc hình ảnh."
       );
     } finally {
       setUploading(false);
+      setUploadStatus(null);
     }
   };
 
@@ -217,7 +215,7 @@ export default function LandingPage() {
               onDrop={(e) => {
                 e.preventDefault();
                 setIsDragging(false);
-                handleRealFileUpload(e.dataTransfer.files?.[0] || null);
+                handleRealFileUpload(e.dataTransfer.files);
               }}
               className={`rounded-3xl border-2 border-dashed p-6 sm:p-8 bg-white/95 backdrop-blur-sm transition-all duration-300 ${
                 isDragging
@@ -228,11 +226,13 @@ export default function LandingPage() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf,.docx,.txt,.md"
+                multiple
+                accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.webm"
                 className="hidden"
-                onChange={(e) =>
-                  handleRealFileUpload(e.target.files?.[0] || null)
-                }
+                onChange={(e) => {
+                  handleRealFileUpload(e.target.files);
+                  e.target.value = "";
+                }}
               />
 
               <div
@@ -250,11 +250,11 @@ export default function LandingPage() {
                 <div>
                   <p className="font-heading text-base sm:text-lg font-bold text-[#1E3A5F]">
                     {uploading
-                      ? "Lumi đang phân tích tài liệu & tạo 4 đầu ra..."
-                      : "Kéo thả PDF, Word (.docx) hoặc bấm để chọn file từ máy"}
+                      ? uploadStatus || "Lumi đang phân tích tài liệu & tạo 4 đầu ra..."
+                      : "Kéo thả nhiều PDF, Word, Hình ảnh cùng lúc hoặc bấm chọn"}
                   </p>
                   <p className="font-mono-badge text-xs text-[#64748B] mt-1">
-                    Hỗ trợ .PDF • .DOCX • .TXT • .MD • Tự động gắn nhãn nguồn gốc
+                    Không giới hạn số lượng tệp &amp; số chữ • Hỗ trợ .PDF • .DOCX • Ảnh chụp • Ghi âm
                   </p>
                 </div>
               </div>
