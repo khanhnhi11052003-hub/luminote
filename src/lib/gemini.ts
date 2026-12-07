@@ -20,27 +20,21 @@ interface GeneratedStudyBundle {
 }
 
 const FALLBACK_MODELS = [
+  "gemini-flash-latest",
+  "gemini-flash-lite-latest",
+  "gemini-2.5-flash-lite",
   "gemini-2.5-flash",
-  "gemini-3.5-flash-lite",
-  "gemini-2.0-flash",
 ];
 
 function getGeminiClient(overrideKey?: string): {
   client: GoogleGenAI | null;
   model: string;
-  isVertexExpress: boolean;
 } {
   const apiKey = (overrideKey || process.env.GEMINI_API_KEY || "").trim();
-  const model = (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
-  if (!apiKey) return { client: null, model, isVertexExpress: false };
+  const model = (process.env.GEMINI_MODEL || "gemini-flash-latest").trim();
+  if (!apiKey) return { client: null, model };
 
-  // Khóa bắt đầu bằng "AQ." là khóa Vertex AI Express Mode của Google Cloud
-  const isVertexExpress = apiKey.startsWith("AQ.");
-  const client = isVertexExpress
-    ? new GoogleGenAI({ vertexai: true, apiKey })
-    : new GoogleGenAI({ apiKey });
-
-  return { client, model, isVertexExpress };
+  return { client: new GoogleGenAI({ apiKey }), model };
 }
 
 async function generateWithFallback(
@@ -63,8 +57,15 @@ async function generateWithFallback(
     } catch (err) {
       lastErr = err;
       const msg = err instanceof Error ? err.message : String(err);
-      // Chỉ thử model dự phòng nếu model hiện tại báo 404 / không còn hỗ trợ tài khoản mới
-      if (msg.includes("404") || msg.includes("NOT_FOUND") || msg.includes("no longer available")) {
+      // Thử model dự phòng nếu model hiện tại không khả dụng (404) hoặc đang quá tải tạm thời (503/429)
+      if (
+        msg.includes("404") ||
+        msg.includes("NOT_FOUND") ||
+        msg.includes("no longer available") ||
+        msg.includes("503") ||
+        msg.includes("UNAVAILABLE") ||
+        msg.includes("429")
+      ) {
         continue;
       }
       throw err;
@@ -76,7 +77,7 @@ async function generateWithFallback(
 export async function verifyGeminiApiKey(
   overrideKey?: string
 ): Promise<{ ok: boolean; model: string; message: string }> {
-  const { client, model, isVertexExpress } = getGeminiClient(overrideKey);
+  const { client, model } = getGeminiClient(overrideKey);
   if (!client) {
     return {
       ok: false,
@@ -92,9 +93,7 @@ export async function verifyGeminiApiKey(
       return {
         ok: true,
         model: usedModel,
-        message: `Kết nối thành công với Google Gemini (${usedModel}${
-          isVertexExpress ? " • Vertex Express" : ""
-        })!`,
+        message: `Kết nối thành công với Google Gemini (${usedModel})!`,
       };
     }
     return {
@@ -104,16 +103,6 @@ export async function verifyGeminiApiKey(
     };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Không thể xác thực API Key.";
-    if (msg.includes("SERVICE_DISABLED") || msg.includes("aiplatform.googleapis.com")) {
-      const urlMatch = msg.match(/https:\/\/console\.developers\.google\.com\/apis\/api\/aiplatform\.googleapis\.com\/overview\?project=\d+/);
-      return {
-        ok: false,
-        model,
-        message: `Khóa AQ. của bạn hợp lệ, nhưng bạn cần bấm nút ENABLE (Bật Vertex AI API) một lần tại Google Cloud Console${
-          urlMatch ? `: ${urlMatch[0]}` : ""
-        } rồi đợi ~1 phút và bấm Kiểm tra lại!`,
-      };
-    }
     return {
       ok: false,
       model,
