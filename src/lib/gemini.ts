@@ -127,9 +127,12 @@ export async function extractTextFromMediaWithGemini(params: {
   }
 
   const isAudio = mimeType.startsWith("audio/");
+  const isPdf = mimeType === "application/pdf";
   const instruction = isAudio
     ? `Hãy nghe file ghi âm bài giảng "${fileName}" và bóc băng (transcribe) chi tiết, mạch lạc sang tiếng Việt, chia thành các mốc [Đoạn 1], [Đoạn 2]... và nhấn mạnh các ý quan trọng giảng viên lưu ý.`
-    : `Hãy đọc và số hóa (OCR) toàn bộ chữ viết tay, chữ in, công thức và sơ đồ trong ảnh "${fileName}" sang văn bản tiếng Việt rõ ràng, đánh dấu đầu đoạn là [Trang 1].`;
+    : isPdf
+      ? `File PDF "${fileName}" là tài liệu dạng ảnh chụp (scan). Hãy đọc (OCR) toàn bộ nội dung chữ, bảng biểu và công thức từ mọi trang trong file PDF này sang tiếng Việt chính xác, giữ nguyên mốc [Trang 1], [Trang 2]... TUYỆT ĐỐI KHÔNG tự bịa thêm kiến thức ngoài file.`
+      : `Hãy đọc và số hóa (OCR) toàn bộ chữ viết tay, chữ in, công thức và sơ đồ trong ảnh "${fileName}" sang văn bản tiếng Việt rõ ràng, đánh dấu đầu đoạn là [Trang 1].`;
 
   const { res: response } = await generateWithFallback(client, model, {
     contents: [
@@ -270,6 +273,7 @@ Hãy phân tích tài liệu dưới đây và trả về DUY NHẤT một JSON 
 }
 
 Yêu cầu bắt buộc:
+- TUYỆT ĐỐI CHỈ sử dụng kiến thức và chủ đề có trong TÀI LIỆU GỐC dưới đây. KHÔNG BAO GIỜ tự suy đoán hay bịa ra môn học khác dựa vào tên file.
 - Ngôn ngữ: Tiếng Việt học thuật tự nhiên, rõ ràng.
 - Tạo 4–6 mục trong "outline.sections". ${
         enrichmentEnabled

@@ -44,6 +44,31 @@ export async function POST(req: NextRequest) {
       }
 
       const extracted = await extractTextFromFile(file);
+      if (extracted.isScannedPdf || extracted.text.trim().length < 25) {
+        if (file.name.toLowerCase().endsWith(".pdf")) {
+          if (file.size > 15 * 1024 * 1024) {
+            return NextResponse.json(
+              {
+                error: `File "${file.name}" là PDF dạng ảnh scan và nặng hơn 15MB. Vui lòng nén nhỏ PDF hoặc chụp ảnh từng trang tải lên nhé!`,
+              },
+              { status: 400 }
+            );
+          }
+          const buf = Buffer.from(await file.arrayBuffer());
+          const ocrText = await extractTextFromMediaWithGemini({
+            base64Data: buf.toString("base64"),
+            mimeType: "application/pdf",
+            fileName: file.name,
+            customApiKey,
+          });
+          return NextResponse.json({
+            fileName: file.name,
+            sourceType: "pdf",
+            text: ocrText,
+          });
+        }
+      }
+
       return NextResponse.json({
         fileName: file.name,
         sourceType: extracted.sourceType,

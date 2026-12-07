@@ -99,9 +99,27 @@ export async function POST(req: NextRequest) {
           sourceType = "txt";
         } else {
           const extracted = await extractTextFromFile(file);
-          rawText = extracted.text;
-          sourceName = file.name;
-          sourceType = extracted.sourceType;
+          if (extracted.isScannedPdf || extracted.text.trim().length < 25) {
+            if (file.name.toLowerCase().endsWith(".pdf")) {
+              const buf = Buffer.from(await file.arrayBuffer());
+              rawText = await extractTextFromMediaWithGemini({
+                base64Data: buf.toString("base64"),
+                mimeType: "application/pdf",
+                fileName: file.name,
+                customApiKey,
+              });
+              sourceName = file.name;
+              sourceType = "pdf";
+            } else {
+              rawText = extracted.text;
+              sourceName = file.name;
+              sourceType = extracted.sourceType;
+            }
+          } else {
+            rawText = extracted.text;
+            sourceName = file.name;
+            sourceType = extracted.sourceType;
+          }
         }
       } else if (typeof youtubeUrl === "string" && youtubeUrl.trim().length > 0) {
         const yt = await fetchYouTubeContent(youtubeUrl.trim());

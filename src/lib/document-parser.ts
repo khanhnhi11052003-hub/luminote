@@ -5,6 +5,7 @@ export interface ExtractedDocument {
   text: string;
   sourceType: "pdf" | "docx" | "txt";
   pageCount?: number;
+  isScannedPdf?: boolean;
 }
 
 export async function extractTextFromFile(file: File): Promise<ExtractedDocument> {
@@ -15,15 +16,38 @@ export async function extractTextFromFile(file: File): Promise<ExtractedDocument
     const pdf = await getDocumentProxy(new Uint8Array(arrayBuffer));
     const { totalPages, text } = await extractText(pdf, { mergePages: false });
     const pages = Array.isArray(text) ? text : [String(text ?? "")];
-    const formatted = pages
-      .map((pageText, index) => `[Trang ${index + 1}]\n${pageText.trim()}`)
-      .filter((p) => p.length > 10)
+
+    // Chỉ tính những trang có chữ thực sự (loại bỏ trang chỉ có số trang hoặc khoảng trắng)
+    const meaningfulPages = pages
+      .map((pageText, index) => ({
+        index: index + 1,
+        clean: pageText.replace(/\s+/g, " ").trim(),
+      }))
+      .filter((p) => p.clean.length >= 15);
+
+    const totalMeaningfulChars = meaningfulPages.reduce(
+      (sum, p) => sum + p.clean.length,
+      0
+    );
+
+    if (totalMeaningfulChars < 40) {
+      return {
+        text: "",
+        sourceType: "pdf",
+        pageCount: totalPages,
+        isScannedPdf: true,
+      };
+    }
+
+    const formatted = meaningfulPages
+      .map((p) => `[Trang ${p.index}]\n${p.clean}`)
       .join("\n\n");
 
     return {
       text: formatted.trim(),
       sourceType: "pdf",
       pageCount: totalPages,
+      isScannedPdf: false,
     };
   }
 
