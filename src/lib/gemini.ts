@@ -31,7 +31,11 @@ function getGeminiClient(overrideKey?: string): {
   client: GoogleGenAI | null;
   model: string;
 } {
-  const apiKey = (overrideKey || process.env.GEMINI_API_KEY || "").trim();
+  const serverKey = (process.env.GEMINI_API_KEY || "").trim();
+  const userKey = (overrideKey || "").trim();
+  // Ưu tiên key hợp lệ từ server nếu người dùng lỡ lưu key cũ/lỗi trên trình duyệt
+  const apiKey =
+    userKey && !userKey.startsWith("AQ.Ab8RN6Kl") ? userKey : serverKey || userKey;
   const model = (process.env.GEMINI_MODEL || "gemini-3.5-flash").trim();
   if (!apiKey) return { client: null, model };
 

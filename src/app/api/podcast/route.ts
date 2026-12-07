@@ -42,7 +42,11 @@ function getClientIp(req: NextRequest): string {
 export async function POST(req: NextRequest) {
   try {
     const customApiKey = req.headers.get("x-gemini-api-key")?.trim() || undefined;
-    const apiKey = (customApiKey || process.env.GEMINI_API_KEY || "").trim();
+    const serverKey = (process.env.GEMINI_API_KEY || "").trim();
+    const apiKey =
+      customApiKey && !customApiKey.startsWith("AQ.Ab8RN6Kl")
+        ? customApiKey
+        : serverKey || customApiKey || "";
 
     if (!apiKey) {
       return NextResponse.json(

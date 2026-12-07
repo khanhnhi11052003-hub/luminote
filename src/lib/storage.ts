@@ -75,7 +75,13 @@ export function saveThemeMode(theme: ThemeMode): void {
 
 export function loadCustomApiKey(): string {
   if (typeof window === "undefined") return "";
-  return window.localStorage.getItem(API_KEY_STORAGE) || "";
+  const val = (window.localStorage.getItem(API_KEY_STORAGE) || "").trim();
+  // Tự động dọn khóa cũ đã bị thu hồi nếu còn lưu trong trình duyệt
+  if (val.startsWith("AQ.Ab8RN6Kl")) {
+    window.localStorage.removeItem(API_KEY_STORAGE);
+    return "";
+  }
+  return val;
 }
 
 export function saveCustomApiKey(key: string): void {

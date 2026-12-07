@@ -1,27 +1,5 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro, Lexend, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-
-const beVietnamPro = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["600", "700", "800"],
-  variable: "--font-heading",
-  display: "swap",
-});
-
-const lexend = Lexend({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "LumiNote — Thắp sáng tri thức | Tải 1 lần, sáng tỏ mọi kiến thức",
@@ -35,11 +13,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="vi"
-      className={`${beVietnamPro.variable} ${lexend.variable} ${jetbrainsMono.variable}`}
-    >
-      <body className="antialiased selection:bg-teal-200/70 selection:text-[#1E3A5F]">
+    <html lang="vi">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Lexend:wght@400;500;600&display=swap"
+        />
+      </head>
+      <body className="antialiased selection:bg-teal-200/70 selection:text-[#0F172A]">
         {children}
       </body>
     </html>
