@@ -20,10 +20,11 @@ interface GeneratedStudyBundle {
 }
 
 const FALLBACK_MODELS = [
+  "gemini-3.5-flash",
+  "gemini-3.5-flash-lite",
   "gemini-flash-latest",
   "gemini-flash-lite-latest",
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-flash",
+  "gemini-3.0-flash",
 ];
 
 function getGeminiClient(overrideKey?: string): {
@@ -31,7 +32,7 @@ function getGeminiClient(overrideKey?: string): {
   model: string;
 } {
   const apiKey = (overrideKey || process.env.GEMINI_API_KEY || "").trim();
-  const model = (process.env.GEMINI_MODEL || "gemini-flash-latest").trim();
+  const model = (process.env.GEMINI_MODEL || "gemini-3.5-flash").trim();
   if (!apiKey) return { client: null, model };
 
   return { client: new GoogleGenAI({ apiKey }), model };
