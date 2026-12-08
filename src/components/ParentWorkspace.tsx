@@ -2,79 +2,166 @@
 
 import React, { useEffect, useState } from "react";
 import {
+  Users,
+  TrendingUp,
+  Award,
+  FileText,
+  Bell,
+  Clock,
+  Lock,
+  ShieldCheck,
   MessageCircle,
   Globe,
-  MoonStar,
-  Heart,
-  Shield,
   ChevronDown,
   ChevronUp,
-  Copy,
-  Check,
-  Sparkles,
+  CheckCircle2,
+  MoonStar,
+  Heart,
 } from "lucide-react";
 
-interface CoStudyCard {
+interface LinkedStudent {
   id: string;
-  topic: string;
-  question: string;
-  easyAnswer: string;
+  name: string;
+  grade: string;
+  level: "k12" | "university";
+  authorizationLabel: string;
+  permissions: {
+    learningProgress: boolean;
+    academicPerformance: boolean;
+    weeklyReports: boolean;
+    activityOverview: boolean;
+  };
+  progress: {
+    streakDays: number;
+    outlinesCompleted: number;
+    cardsReviewed: number;
+    weeklyGoalPct: number;
+  };
+  subjects: { name: string; score: number; trend: string }[];
+  weeklyDigest: {
+    completed: string;
+    highlight: string;
+    gentleReview: string;
+  };
+  notifications: { id: string; title: string; time: string; type: "info" | "alert" }[];
+  studyHours: { day: string; hours: number; late: boolean }[];
 }
 
-const CO_STUDY_CARDS: CoStudyCard[] = [
+const LINKED_STUDENTS: LinkedStudent[] = [
+  {
+    id: "st_minh_anh",
+    name: "Nguyễn Minh Anh",
+    grade: "Lớp 11A2 • THPT Chu Văn An",
+    level: "k12",
+    authorizationLabel: "Đã cấp quyền đồng hành đầy đủ (Khối Phổ thông)",
+    permissions: {
+      learningProgress: true,
+      academicPerformance: true,
+      weeklyReports: true,
+      activityOverview: true,
+    },
+    progress: {
+      streakDays: 5,
+      outlinesCompleted: 4,
+      cardsReviewed: 85,
+      weeklyGoalPct: 86,
+    },
+    subjects: [
+      { name: "Toán — Hình học & Xác suất", score: 86, trend: "+6% tuần này" },
+      { name: "Tiếng Anh học thuật", score: 92, trend: "+4% tuần này" },
+      { name: "Vật lý ứng dụng", score: 79, trend: "Ổn định" },
+    ],
+    weeklyDigest: {
+      completed: "4 bộ đề cương & 85 thẻ nhớ môn Toán, Tiếng Anh.",
+      highlight: "Kiên trì học đều đặn 5 ngày liên tiếp, tiến bộ rõ ở phần Hình học.",
+      gentleReview: "Phần 'Xác suất cơ bản' còn hay nhầm công thức (Lumi đã xếp lịch ôn lại vào thứ 4).",
+    },
+    notifications: [
+      { id: "n1", title: "Minh Anh vừa đạt chuỗi 5 ngày ôn tập đều đặn", time: "Hôm nay, 20:15", type: "info" },
+      { id: "n2", title: "Lưu ý sức khỏe: Thứ 6 con học đến 23:20 (hơi muộn)", time: "2 ngày trước", type: "alert" },
+      { id: "n3", title: "Báo cáo tuần 3 dòng đã sẵn sàng (Web & Zalo OA)", time: "Chủ nhật", type: "info" },
+    ],
+    studyHours: [
+      { day: "T2", hours: 1.5, late: false },
+      { day: "T3", hours: 1.8, late: false },
+      { day: "T4", hours: 1.2, late: false },
+      { day: "T5", hours: 2.0, late: false },
+      { day: "T6", hours: 2.4, late: true },
+      { day: "T7", hours: 1.0, late: false },
+      { day: "CN", hours: 0.5, late: false },
+    ],
+  },
+  {
+    id: "st_gia_huy",
+    name: "Nguyễn Gia Huy",
+    grade: "Sinh viên năm 2 • ĐH Kinh tế Quốc dân",
+    level: "university",
+    authorizationLabel: "Chỉ cấp quyền xem Báo cáo tóm tắt (Sinh viên trên 18 tuổi)",
+    permissions: {
+      learningProgress: true,
+      academicPerformance: false,
+      weeklyReports: true,
+      activityOverview: false,
+    },
+    progress: {
+      streakDays: 7,
+      outlinesCompleted: 6,
+      cardsReviewed: 140,
+      weeklyGoalPct: 94,
+    },
+    subjects: [],
+    weeklyDigest: {
+      completed: "6 bộ đề cương môn Quản trị Chuỗi cung ứng & Kinh tế số.",
+      highlight: "Hoàn thành mục tiêu ôn thi giữa kỳ sớm 3 ngày.",
+      gentleReview: "Sinh viên đang chủ động tự điều chỉnh lộ trình ôn thi.",
+    },
+    notifications: [
+      { id: "n4", title: "Gia Huy đã bật chia sẻ 'Tiến độ & Báo cáo tuần' cho phụ huynh", time: "Tuần trước", type: "info" },
+      { id: "n5", title: "Chi tiết điểm số & lịch sử giờ học đang ở chế độ riêng tư của sinh viên", time: "Quyền riêng tư", type: "info" },
+    ],
+    studyHours: [],
+  },
+];
+
+const CO_STUDY_PROMPTS = [
   {
     id: "cs_1",
     topic: "Xác suất đời thường",
-    question:
-      "Con ơi, nếu bố tung một đồng xu 5 lần liên tiếp đều ra mặt Ngửa, thì lần thứ 6 khả năng ra mặt Sấp có cao hơn không?",
-    easyAnswer:
-      "Giải thích vui cho con: Vẫn là 50–50 như nhau thôi! Đồng xu không có trí nhớ đâu, mỗi lần tung là một lần mới hoàn toàn, nên xác suất không bị ảnh hưởng bởi các lần trước.",
+    question: "Nếu tung đồng xu 5 lần liên tiếp ra Ngửa, lần thứ 6 khả năng ra Sấp có cao hơn không?",
+    answer: "Vẫn là 50–50 như nhau vì đồng xu không có trí nhớ, mỗi lần tung là một sự kiện độc lập.",
   },
   {
     id: "cs_2",
     topic: "Hình học quanh ta",
-    question:
-      "Đố con vì sao nắp cống ngoài đường người ta hay làm hình tròn mà ít làm hình vuông?",
-    easyAnswer:
-      "Giải thích dễ nhớ: Vì hình tròn có chiều rộng mọi hướng bằng nhau nên nắp cống không bao giờ bị rơi lọt xuống hố. Còn hình vuông thì đường chéo dài hơn cạnh nên nghiêng một chút là tụt xuống ngay!",
-  },
-  {
-    id: "cs_3",
-    topic: "Tiếng Anh giao tiếp",
-    question:
-      "Nếu hôm nay con muốn khen món mẹ nấu ngon tuyệt bằng tiếng Anh tự nhiên như người bản xứ, con sẽ nói câu nào?",
-    easyAnswer:
-      "Gợi ý vui: Thay vì chỉ nói 'Delicious', con có thể nói 'This is amazing!' hoặc 'You nailed it!' (Mẹ làm chuẩn không cần chỉnh!).",
-  },
-  {
-    id: "cs_4",
-    topic: "Thói quen thông minh",
-    question:
-      "Theo con, học dồn 3 tiếng sát ngày thi hay mỗi ngày ôn 20 phút với thẻ nhớ giúp mình nhớ lâu hơn?",
-    easyAnswer:
-      "Gợi ý: Ôn đều 20 phút mỗi ngày giúp não bộ có thời gian 'xây đường mòn trí nhớ' bền vững, lại không bị mệt hay mất ngủ trước ngày thi.",
+    question: "Vì sao nắp cống ngoài đường thường làm hình tròn mà ít làm hình vuông?",
+    answer: "Vì hình tròn có đường kính mọi hướng bằng nhau nên nắp cống không bao giờ bị lọt xuống hố khi nghiêng.",
   },
 ];
 
-const STUDY_HOURS_DATA = [
-  { day: "T2", hours: 1.5, late: false, timeLabel: "20:00 – 21:30" },
-  { day: "T3", hours: 1.8, late: false, timeLabel: "19:45 – 21:35" },
-  { day: "T4", hours: 1.2, late: false, timeLabel: "20:15 – 21:25" },
-  { day: "T5", hours: 2.0, late: false, timeLabel: "19:30 – 21:30" },
-  { day: "T6", hours: 2.4, late: true, timeLabel: "21:00 – 23:20" },
-  { day: "T7", hours: 1.0, late: false, timeLabel: "09:30 – 10:30" },
-  { day: "CN", hours: 0.5, late: false, timeLabel: "10:00 – 10:30" },
-];
+function UnauthorizedPlaceholder({ label }: { label: string }) {
+  return (
+    <div className="rounded-xl border border-dashed border-slate-300 bg-[#F8FAFD] p-6 text-center space-y-2">
+      <div className="h-10 w-10 rounded-xl bg-[#EEF4FB] text-[#1E3A5F] flex items-center justify-center mx-auto">
+        <Lock className="h-5 w-5" />
+      </div>
+      <p className="font-heading text-sm font-bold text-[#0F2544]">
+        {label} đang ở chế độ riêng tư
+      </p>
+      <p className="text-xs text-[#64748B] max-w-md mx-auto">
+        Phụ huynh chỉ có thể xem những thông tin đã được học sinh/sinh viên liên kết chủ động cấp quyền chia sẻ.
+      </p>
+    </div>
+  );
+}
 
 export function ParentWorkspace() {
+  const [selectedId, setSelectedId] = useState(LINKED_STUDENTS[0].id);
   const [viewMode, setViewMode] = useState<"web" | "zalo">("web");
   const [speaking, setSpeaking] = useState(false);
-  const [openAnswers, setOpenAnswers] = useState<Record<string, boolean>>({});
-  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
-  const [ageGroup, setAgeGroup] = useState<"k12" | "university">("k12");
+  const [openCoStudy, setOpenCoStudy] = useState<Record<string, boolean>>({});
 
-  const fullAudioSummary =
-    "Chào anh chị, tuần này bé Minh Anh đã rất cố gắng! Một là, con đã hoàn thành 4 bộ đề cương và 85 thẻ nhớ môn Toán, Tiếng Anh. Hai là, điểm sáng tuần này là con kiên trì học đều đặn 5 ngày liên tiếp và tiến bộ rõ ở phần Hình học. Ba là, phần Xác suất cơ bản con còn hay nhầm công thức, nhưng anh chị yên tâm, Lumi đã xếp lịch ôn lại nhẹ nhàng cho con vào thứ tư tuần tới.";
+  const student =
+    LINKED_STUDENTS.find((s) => s.id === selectedId) || LINKED_STUDENTS[0];
 
   useEffect(() => {
     return () => {
@@ -91,345 +178,310 @@ export function ParentWorkspace() {
       setSpeaking(false);
       return;
     }
-    const utter = new SpeechSynthesisUtterance(fullAudioSummary);
+    const text = `Báo cáo tuần của ${student.name}. Đã hoàn thành: ${student.weeklyDigest.completed}. Điểm sáng: ${student.weeklyDigest.highlight}. Lưu ý nhẹ: ${student.weeklyDigest.gentleReview}`;
+    const utter = new SpeechSynthesisUtterance(text);
     utter.lang = "vi-VN";
-    utter.rate = 0.92;
+    utter.rate = 0.94;
     utter.onend = () => setSpeaking(false);
     utter.onerror = () => setSpeaking(false);
     setSpeaking(true);
     window.speechSynthesis.speak(utter);
   };
 
-  const handleCopyPraise = (text: string, idx: number) => {
-    navigator.clipboard?.writeText(text).catch(() => {});
-    setCopiedIdx(idx);
-    setTimeout(() => setCopiedIdx(null), 1600);
-  };
-
   return (
-    <div
-      className="max-w-5xl mx-auto space-y-9 text-[18px] leading-[1.75] text-[#0F172A]"
-      style={{ backgroundColor: "#FFFDF9" }}
-    >
+    <div className="space-y-6">
       {/* ===================================================================
-          1. THẺ BÁO CÁO TUẦN "3 DÒNG" (WEB + ZALO OA PREVIEW)
+          1. LINKED STUDENT PROFILES & AUTHORIZATION STATUS
          =================================================================== */}
-      <section className="rounded-3xl bg-white border-2 border-[#E6DEC8] p-7 sm:p-10 shadow-sm space-y-7">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#0F172A] leading-snug">
-            Chào anh/chị, tuần này bé Minh Anh đã rất cố gắng!
-          </h2>
-
-          {/* Switch Web vs Zalo OA Preview */}
-          <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-[#FEF7EC] border border-[#E6DEC8]">
-            <button
-              type="button"
-              onClick={() => setViewMode("web")}
-              className={`min-h-[48px] px-4 rounded-xl font-heading text-base font-bold inline-flex items-center gap-2 transition ${
-                viewMode === "web"
-                  ? "bg-[#0D9488] text-white shadow-xs"
-                  : "text-[#374151] hover:text-[#0F172A]"
-              }`}
-            >
-              <Globe className="h-5 w-5" />
-              Bản Web
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("zalo")}
-              className={`min-h-[48px] px-4 rounded-xl font-heading text-base font-bold inline-flex items-center gap-2 transition ${
-                viewMode === "zalo"
-                  ? "bg-[#0068FF] text-white shadow-xs"
-                  : "text-[#374151] hover:text-[#0F172A]"
-              }`}
-            >
-              <MessageCircle className="h-5 w-5" />
-              Xem mẫu Zalo OA
-            </button>
+      <section className="lumi-card p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="h-10 w-10 rounded-xl bg-[#EEF4FB] text-[#1E3A5F] flex items-center justify-center">
+              <Users className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="font-heading text-lg font-extrabold text-[#0F2544]">
+                Hồ sơ học sinh liên kết
+              </h2>
+              <p className="text-xs text-[#64748B]">
+                Chỉ hiển thị dữ liệu đã được tài khoản học sinh cấp quyền truy cập
+              </p>
+            </div>
           </div>
+
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F3EEFF] text-[#6D28D9] font-heading text-xs font-semibold">
+            <ShieldCheck className="h-4 w-4" />
+            {student.authorizationLabel}
+          </span>
         </div>
 
-        {/* Prominent Audio Player Button */}
-        <button
-          type="button"
-          onClick={toggleSpeak}
-          className="w-full min-h-[58px] px-6 py-3.5 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-heading text-lg sm:text-xl font-bold flex items-center justify-center gap-2.5 shadow-md hover:-translate-y-0.5 transition-all"
-        >
-          {speaking ? (
-            <span>⏹️ Dừng đọc tóm tắt tuần này</span>
-          ) : (
-            <span>🔊 Nghe Lumi đọc tóm tắt tuần này (1 phút 20 giây)</span>
-          )}
-        </button>
-
-        <div key={viewMode} className="lumi-subtab-panel">
-          {viewMode === "web" ? (
-            <div className="space-y-4">
-              <div className="rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] p-6">
-                <p className="text-[18px] sm:text-[19px] text-[#0F172A]">
-                  <strong className="font-heading">✅ Đã hoàn thành:</strong> 4 bộ đề cương &amp; 85 thẻ nhớ môn Toán, Tiếng Anh.
-                </p>
-              </div>
-
-              <div className="rounded-2xl bg-[#FEF7EC] border border-[#FDE68A] p-6">
-                <p className="text-[18px] sm:text-[19px] text-[#0F172A]">
-                  <strong className="font-heading">⭐ Điểm sáng tuần này:</strong> Kiên trì học đều đặn 5 ngày liên tiếp, tiến bộ rõ ở phần Hình học.
-                </p>
-              </div>
-
-              <div className="rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] p-6">
-                <p className="text-[18px] sm:text-[19px] text-[#0F172A]">
-                  <strong className="font-heading">🌱 Cần ôn thêm nhẹ nhàng:</strong> Phần &ldquo;Xác suất cơ bản&rdquo; còn hay nhầm công thức (Lumi đã xếp lịch ôn lại vào thứ 4).
-                </p>
-              </div>
-            </div>
-          ) : (
-            /* Zalo OA Message Preview Mockup */
-            <div className="max-w-md mx-auto rounded-3xl border-4 border-slate-800 bg-[#E5EFFF] p-5 shadow-lg space-y-3.5">
-              <div className="flex items-center justify-between pb-2.5 border-b border-blue-200">
-                <div className="flex items-center gap-2.5">
-                  <div className="h-9 w-9 rounded-full bg-[#0D9488] text-white flex items-center justify-center font-heading font-bold text-sm">
-                    LN
-                  </div>
-                  <div>
-                    <div className="font-heading text-base font-bold text-[#0F172A]">
-                      LumiNote Official Account
-                    </div>
-                    <div className="text-xs text-[#0068FF] font-semibold">
-                      Zalo OA • Gửi tối Chủ nhật 20:00
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-white p-5 shadow-xs space-y-3 text-[16px] leading-relaxed text-[#0F172A]">
-                <p className="font-heading font-bold text-[#0D9488]">
-                  Chào anh/chị, tuần này bé Minh Anh đã rất cố gắng!
-                </p>
-                <p>✅ <strong>Đã hoàn thành:</strong> 4 bộ đề cương &amp; 85 thẻ nhớ môn Toán, Tiếng Anh.</p>
-                <p>⭐ <strong>Điểm sáng:</strong> Học đều 5 ngày liên tiếp, tiến bộ rõ phần Hình học.</p>
-                <p>🌱 <strong>Ôn nhẹ:</strong> Xác suất cơ bản (Lumi đã xếp lịch ôn thứ 4).</p>
-                <div className="pt-2 border-t border-slate-100 text-center">
-                  <span className="inline-block w-full py-2.5 rounded-xl bg-[#0068FF] text-white font-heading text-sm font-bold">
-                    Nghe bản đọc giọng nói (1p20s)
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ===================================================================
-          2. CẨM NANG "CHA MẸ ĐỐ VUI CÙNG CON TRÊN BÀN ĂN" (CO-STUDY CARDS)
-         =================================================================== */}
-      <section className="space-y-4">
-        <div>
-          <h2 className="font-heading text-2xl font-extrabold text-[#0F172A]">
-            🍽️ Cẩm nang &ldquo;Cha mẹ đố vui cùng con trên bàn ăn&rdquo;
-          </h2>
-          <p className="text-[18px] text-[#374151]">
-            Những câu hỏi gần gũi để cha mẹ trò chuyện vui vẻ cùng con mà không cần nhớ lại công thức cũ
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {CO_STUDY_CARDS.map((card) => {
-            const isOpen = Boolean(openAnswers[card.id]);
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {LINKED_STUDENTS.map((st) => {
+            const active = st.id === student.id;
             return (
-              <div
-                key={card.id}
-                className="rounded-3xl bg-white border-2 border-[#E6DEC8] p-7 sm:p-8 flex flex-col justify-between gap-6 shadow-xs hover:-translate-y-0.5 transition-all"
+              <button
+                key={st.id}
+                type="button"
+                onClick={() => setSelectedId(st.id)}
+                className={`text-left p-4 rounded-xl border transition flex items-center justify-between gap-3 ${
+                  active
+                    ? "border-[#0F2544] bg-[#EEF4FB]/70 shadow-2xs"
+                    : "border-slate-200 bg-white hover:border-[#1E3A5F]/40"
+                }`}
               >
-                <div className="space-y-2.5">
-                  <span className="inline-block px-3.5 py-1 rounded-full bg-[#FEF7EC] border border-[#F59E0B]/40 font-heading text-sm font-bold text-[#B45309]">
-                    {card.topic}
-                  </span>
-                  <p className="font-heading text-[19px] font-bold text-[#0F172A] leading-relaxed">
-                    &ldquo;{card.question}&rdquo;
-                  </p>
+                <div>
+                  <div className="font-heading text-base font-bold text-[#0F2544]">
+                    {st.name}
+                  </div>
+                  <div className="text-xs text-[#64748B] mt-0.5">{st.grade}</div>
                 </div>
-
-                <div className="space-y-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setOpenAnswers((prev) => ({
-                        ...prev,
-                        [card.id]: !prev[card.id],
-                      }))
-                    }
-                    className="w-full min-h-[52px] px-4 py-3 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-[#0F172A] font-heading text-base font-extrabold flex items-center justify-center gap-2 transition"
-                  >
-                    <span>
-                      {isOpen
-                        ? "Ẩn đáp án gợi ý"
-                        : "Xem đáp án gợi ý để giải thích cho con"}
-                    </span>
-                    {isOpen ? (
-                      <ChevronUp className="h-5 w-5" />
-                    ) : (
-                      <ChevronDown className="h-5 w-5" />
-                    )}
-                  </button>
-
-                  {isOpen && (
-                    <div className="rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] p-4 text-[18px] text-[#0F172A] leading-[1.7]">
-                      {card.easyAnswer}
-                    </div>
-                  )}
-                </div>
-              </div>
+                <span
+                  className={`font-mono-badge text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${
+                    st.level === "k12"
+                      ? "bg-[#ECFEFF] text-[#0E7490]"
+                      : "bg-[#F3EEFF] text-[#6D28D9]"
+                  }`}
+                >
+                  {st.level === "k12" ? "Đồng hành đầy đủ" : "Tự chủ >18t"}
+                </span>
+              </button>
             );
           })}
         </div>
       </section>
 
       {/* ===================================================================
-          3. SỨC KHỎE HỌC TẬP & GỢI Ý ĐỘNG VIÊN + QUYỀN RIÊNG TƯ
+          2. LEARNING PROGRESS KPIs
          =================================================================== */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        {/* Study Hours Chart */}
-        <div className="lg:col-span-7 rounded-3xl bg-white border-2 border-[#E6DEC8] p-7 sm:p-8 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-heading text-xl font-extrabold text-[#0F172A]">
-              ⏰ Sức khỏe giờ học tuần này
-            </h3>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-[#92400E] font-heading text-sm font-bold">
-              <MoonStar className="h-4 w-4" />
-              Lưu ý nhẹ: Thứ 6 học đến 23:20
-            </span>
-          </div>
-
-          <div className="grid grid-cols-7 gap-2 items-end h-44 pt-4">
-            {STUDY_HOURS_DATA.map((d) => {
-              const heightPct = Math.max(18, Math.round((d.hours / 2.5) * 100));
-              return (
-                <div
-                  key={d.day}
-                  className="flex flex-col items-center justify-end h-full gap-1.5"
-                  title={`${d.day}: ${d.timeLabel}`}
-                >
-                  <span className="font-mono-badge text-sm font-bold text-[#374151]">
-                    {d.hours}h
-                  </span>
-                  <div
-                    className={`w-full max-w-[40px] rounded-t-xl transition-all ${
-                      d.late ? "bg-[#F59E0B]" : "bg-[#0D9488]"
-                    }`}
-                    style={{ height: `${heightPct}%` }}
-                  />
-                  <span
-                    className={`font-heading text-base font-bold ${
-                      d.late ? "text-[#B45309]" : "text-[#0F172A]"
-                    }`}
-                  >
-                    {d.day}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          <p className="text-base text-[#374151] bg-[#FEF7EC] rounded-2xl p-3.5 border border-[#FDE68A]">
-            💡 Thứ 6 con học hơi muộn sau 23h. Anh/chị có thể nhắc nhẹ con đi ngủ sớm hơn để giữ sức khỏe nhé.
-          </p>
-        </div>
-
-        {/* Praise Suggestions */}
-        <div className="lg:col-span-5 rounded-3xl bg-white border-2 border-[#E6DEC8] p-7 sm:p-8 space-y-5">
-          <h3 className="font-heading text-xl font-extrabold text-[#0F172A] flex items-center gap-2">
-            <Heart className="h-6 w-6 text-[#F59E0B] fill-[#F59E0B]" />
-            Gợi ý lời khen dành cho con hôm nay
-          </h3>
-
-          {[
-            "Bố/mẹ rất tự hào vì tuần này con giữ được thói quen tự ôn bài đều 5 ngày liền, không đợi sát ngày thi mới học.",
-            "Hôm nay thấy con tiến bộ rõ ở phần Hình học rồi đấy, cố gắng từng chút như vậy là rất tuyệt vời!",
-          ].map((praise, idx) => (
-            <div
-              key={idx}
-              className="rounded-2xl bg-[#FFFDF9] border border-[#E6DEC8] p-4 space-y-3"
-            >
-              <p className="text-[18px] text-[#0F172A] leading-relaxed">
-                &ldquo;{praise}&rdquo;
-              </p>
-              <button
-                type="button"
-                onClick={() => handleCopyPraise(praise, idx)}
-                className="min-h-[48px] w-full rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#047857] font-heading text-base font-bold inline-flex items-center justify-center gap-2 transition"
-              >
-                {copiedIdx === idx ? (
-                  <>
-                    <Check className="h-5 w-5" />
-                    Đã chép lời khen
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-5 w-5" />
-                    Chép câu khen gửi cho con
-                  </>
-                )}
-              </button>
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { label: "Chuỗi học đều đặn", value: `${student.progress.streakDays} ngày`, icon: <TrendingUp className="h-5 w-5 text-[#0891B2]" />, bg: "bg-[#ECFEFF]" },
+          { label: "Đề cương hoàn thành", value: `${student.progress.outlinesCompleted} bộ`, icon: <FileText className="h-5 w-5 text-[#1E3A5F]" />, bg: "bg-[#EEF4FB]" },
+          { label: "Thẻ nhớ đã ôn", value: `${student.progress.cardsReviewed} thẻ`, icon: <CheckCircle2 className="h-5 w-5 text-[#7C3AED]" />, bg: "bg-[#F3EEFF]" },
+          { label: "Mục tiêu tuần", value: `${student.progress.weeklyGoalPct}%`, icon: <Award className="h-5 w-5 text-[#0891B2]" />, bg: "bg-[#ECFEFF]" },
+        ].map((kpi, idx) => (
+          <div key={idx} className="lumi-card p-5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-heading font-semibold text-[#64748B]">{kpi.label}</span>
+              <div className={`h-9 w-9 rounded-lg ${kpi.bg} flex items-center justify-center`}>{kpi.icon}</div>
             </div>
-          ))}
-        </div>
+            <div className="font-mono-badge text-2xl font-extrabold text-[#0F2544]">{kpi.value}</div>
+          </div>
+        ))}
       </section>
 
       {/* ===================================================================
-          4. CHẾ ĐỘ QUYỀN RIÊNG TƯ THEO ĐỘ TUỔI
+          3. WEEKLY LEARNING REPORTS + NOTIFICATIONS
          =================================================================== */}
-      <section className="rounded-3xl bg-white border-2 border-[#E6DEC8] p-7 sm:p-8 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Shield className="h-6 w-6 text-[#0D9488]" />
-            <h3 className="font-heading text-xl font-extrabold text-[#0F172A]">
-              Chế độ Quyền riêng tư theo độ tuổi
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Weekly Report Card */}
+        <section className="lg:col-span-7 lumi-card p-6 sm:p-7 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-heading text-lg font-extrabold text-[#0F2544]">
+              Báo cáo học tập tuần — {student.name}
             </h3>
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F4F7FB] border border-slate-200">
+              <button
+                type="button"
+                onClick={() => setViewMode("web")}
+                className={`px-3 py-1.5 rounded-lg font-heading text-xs font-semibold inline-flex items-center gap-1.5 ${
+                  viewMode === "web" ? "bg-[#0F2544] text-white" : "text-[#64748B]"
+                }`}
+              >
+                <Globe className="h-3.5 w-3.5" /> Web
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("zalo")}
+                className={`px-3 py-1.5 rounded-lg font-heading text-xs font-semibold inline-flex items-center gap-1.5 ${
+                  viewMode === "zalo" ? "bg-[#0891B2] text-white" : "text-[#64748B]"
+                }`}
+              >
+                <MessageCircle className="h-3.5 w-3.5" /> Mẫu Zalo OA
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setAgeGroup("k12")}
-              className={`min-h-[48px] px-4 rounded-xl font-heading text-base font-bold transition ${
-                ageGroup === "k12"
-                  ? "bg-[#0D9488] text-white"
-                  : "bg-[#FEF7EC] text-[#374151] border border-[#E6DEC8]"
-              }`}
-            >
-              Khối Phổ thông (THCS / THPT)
-            </button>
-            <button
-              type="button"
-              onClick={() => setAgeGroup("university")}
-              className={`min-h-[48px] px-4 rounded-xl font-heading text-base font-bold transition ${
-                ageGroup === "university"
-                  ? "bg-[#1E3A5F] text-white"
-                  : "bg-[#FEF7EC] text-[#374151] border border-[#E6DEC8]"
-              }`}
-            >
-              Khối Đại học (Trên 18 tuổi)
-            </button>
-          </div>
-        </div>
+          <button
+            type="button"
+            onClick={toggleSpeak}
+            className="w-full py-3 px-4 rounded-xl bg-[#0F2544] hover:bg-[#1E3A5F] text-white font-heading text-sm font-bold transition"
+          >
+            {speaking
+              ? "⏹️ Dừng đọc tóm tắt tuần"
+              : "🔊 Nghe Lumi đọc tóm tắt tuần này (1 phút 20 giây)"}
+          </button>
 
-        <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-4 text-[18px] text-[#0F172A]">
-          {ageGroup === "k12" ? (
-            <p className="flex items-start gap-2.5">
-              <Sparkles className="h-6 w-6 text-[#0D9488] shrink-0 mt-1" />
-              <span>
-                <strong>Chế độ Phổ thông (Đang bật đồng hành):</strong> Tài khoản Phụ huynh được liên kết mặc định để theo dõi tiến độ ôn tập, cảnh báo thức khuya sau 23h và nhận báo cáo 3 dòng mỗi tối Chủ nhật.
-              </span>
-            </p>
+          {viewMode === "web" ? (
+            <div className="space-y-3 text-sm sm:text-base">
+              <div className="rounded-xl bg-[#ECFEFF]/70 border border-[#A5F3FC] p-4">
+                <strong className="font-heading text-[#0E7490]">1. Đã hoàn thành: </strong>
+                {student.weeklyDigest.completed}
+              </div>
+              <div className="rounded-xl bg-[#F3EEFF]/70 border border-[#DDD6FE] p-4">
+                <strong className="font-heading text-[#6D28D9]">2. Điểm sáng: </strong>
+                {student.weeklyDigest.highlight}
+              </div>
+              <div className="rounded-xl bg-[#EEF4FB] border border-[#D8E4F2] p-4">
+                <strong className="font-heading text-[#1E3A5F]">3. Gợi ý ôn nhẹ: </strong>
+                {student.weeklyDigest.gentleReview}
+              </div>
+            </div>
           ) : (
-            <p className="flex items-start gap-2.5">
-              <Shield className="h-6 w-6 text-[#1E3A5F] shrink-0 mt-1" />
-              <span>
-                <strong>Chế độ Đại học (Tôn trọng quyền tự chủ):</strong> Với sinh viên trên 18 tuổi, việc chia sẻ tiến độ học tập mặc định <strong>TẮT</strong>. Sinh viên chỉ chia sẻ thành tích hoặc học bổng khi chủ động bật cho phép.
-              </span>
-            </p>
+            <div className="max-w-sm mx-auto rounded-2xl border border-slate-200 bg-[#EEF4FB] p-4 space-y-3">
+              <div className="text-xs font-heading font-bold text-[#0F2544]">
+                LumiNote Official Account • Zalo OA
+              </div>
+              <div className="rounded-xl bg-white p-4 text-sm space-y-2 border border-slate-200">
+                <p><strong>Hoàn thành:</strong> {student.weeklyDigest.completed}</p>
+                <p><strong>Điểm sáng:</strong> {student.weeklyDigest.highlight}</p>
+                <p><strong>Ôn nhẹ:</strong> {student.weeklyDigest.gentleReview}</p>
+              </div>
+            </div>
           )}
+        </section>
+
+        {/* Notifications Panel */}
+        <section className="lg:col-span-5 lumi-card p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-heading text-base font-bold text-[#0F2544] flex items-center gap-2">
+              <Bell className="h-4 w-4 text-[#7C3AED]" />
+              Thông báo mới
+            </h3>
+            <span className="font-mono-badge text-xs text-[#64748B]">
+              {student.notifications.length} mục
+            </span>
+          </div>
+
+          <div className="space-y-2.5">
+            {student.notifications.map((n) => (
+              <div
+                key={n.id}
+                className={`rounded-xl p-4 border text-sm space-y-1 ${
+                  n.type === "alert"
+                    ? "bg-amber-50/70 border-amber-200 text-amber-950"
+                    : "bg-[#F8FAFD] border-slate-200/80 text-[#1E293B]"
+                }`}
+              >
+                <p className="font-medium leading-snug">{n.title}</p>
+                <span className="font-mono-badge text-[11px] text-[#64748B] block">
+                  {n.time}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {/* ===================================================================
+          4. ACADEMIC PERFORMANCE & LEARNING ACTIVITY OVERVIEW (AUTHORIZED ONLY)
+         =================================================================== */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Academic Performance */}
+        <section className="lg:col-span-6 lumi-card p-6 space-y-4">
+          <h3 className="font-heading text-base font-bold text-[#0F2544] flex items-center gap-2">
+            <Award className="h-4 w-4 text-[#0891B2]" />
+            Kết quả học tập theo môn
+          </h3>
+
+          {student.permissions.academicPerformance ? (
+            <div className="space-y-3.5">
+              {student.subjects.map((sub, i) => (
+                <div key={i} className="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-4 space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-sm">
+                    <span className="font-heading font-bold text-[#0F2544]">{sub.name}</span>
+                    <span className="font-mono-badge text-xs font-bold text-[#0891B2]">
+                      {sub.score}% • {sub.trend}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                    <div className="h-full rounded-full bg-[#1E3A5F]" style={{ width: `${sub.score}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <UnauthorizedPlaceholder label="Chi tiết điểm số theo môn" />
+          )}
+        </section>
+
+        {/* Learning Activity Overview */}
+        <section className="lg:col-span-6 lumi-card p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-heading text-base font-bold text-[#0F2544] flex items-center gap-2">
+              <Clock className="h-4 w-4 text-[#1E3A5F]" />
+              Tổng quan giờ học trong tuần
+            </h3>
+            {student.permissions.activityOverview && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+                <MoonStar className="h-3.5 w-3.5" /> T6: sau 23h
+              </span>
+            )}
+          </div>
+
+          {student.permissions.activityOverview ? (
+            <div className="grid grid-cols-7 gap-2 items-end h-40 pt-3">
+              {student.studyHours.map((d) => {
+                const hPct = Math.max(18, Math.round((d.hours / 2.5) * 100));
+                return (
+                  <div key={d.day} className="flex flex-col items-center justify-end h-full gap-1.5">
+                    <span className="font-mono-badge text-xs font-semibold text-[#64748B]">
+                      {d.hours}h
+                    </span>
+                    <div
+                      className={`w-full max-w-[34px] rounded-t-lg ${
+                        d.late ? "bg-[#7C3AED]" : "bg-[#0891B2]"
+                      }`}
+                      style={{ height: `${hPct}%` }}
+                    />
+                    <span className="font-heading text-xs font-bold text-[#0F2544]">{d.day}</span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <UnauthorizedPlaceholder label="Biểu đồ giờ học chi tiết" />
+          )}
+        </section>
+      </div>
+
+      {/* ===================================================================
+          5. CO-STUDY PROMPTS (Optional Parent Conversation Starters)
+         =================================================================== */}
+      <section className="lumi-card p-6 space-y-4">
+        <h3 className="font-heading text-base font-bold text-[#0F2544] flex items-center gap-2">
+          <Heart className="h-4 w-4 text-[#7C3AED]" />
+          Gợi ý câu hỏi trò chuyện cùng con trên bàn ăn
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {CO_STUDY_PROMPTS.map((card) => {
+            const isOpen = Boolean(openCoStudy[card.id]);
+            return (
+              <div key={card.id} className="rounded-xl bg-[#F8FAFD] border border-slate-200 p-5 space-y-3">
+                <span className="font-mono-badge text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F3EEFF] text-[#6D28D9]">
+                  {card.topic}
+                </span>
+                <p className="font-heading text-sm sm:text-base font-bold text-[#0F2544]">
+                  &ldquo;{card.question}&rdquo;
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenCoStudy((prev) => ({ ...prev, [card.id]: !prev[card.id] }))
+                  }
+                  className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-[#0891B2] hover:underline"
+                >
+                  <span>{isOpen ? "Ẩn giải thích" : "Xem đáp án gợi ý"}</span>
+                  {isOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                </button>
+                {isOpen && (
+                  <p className="text-sm text-[#334155] bg-white rounded-xl p-3.5 border border-slate-200">
+                    {card.answer}
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>

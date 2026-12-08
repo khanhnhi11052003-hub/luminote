@@ -10,29 +10,115 @@ import {
   Presentation,
   BookOpen,
   Layers,
-  Zap,
   Mic,
   GraduationCap,
   HeartHandshake,
   User,
   ArrowRight,
   CheckCircle2,
-  BookmarkCheck,
-  Lightbulb,
   Loader2,
-  Flame,
-  Volume2,
+  ShieldCheck,
+  ChevronDown,
+  BrainCircuit,
   BarChart3,
+  Clock,
+  Star,
 } from "lucide-react";
 import { StudyNotebook, UserRole } from "@/types/luminote";
 import { createPresetNotebook } from "@/lib/preset-samples";
-import { loadCustomApiKey, loadNotebooks, saveNotebooks, saveRole } from "@/lib/storage";
+import {
+  loadCustomApiKey,
+  loadNotebooks,
+  saveNotebooks,
+  saveRole,
+} from "@/lib/storage";
 import { ingestMultipleSources } from "@/lib/client-ingest";
 
-const ROLES: { id: UserRole; label: string; icon: React.ReactNode }[] = [
-  { id: "student", label: "Sinh viên", icon: <User className="h-3.5 w-3.5" /> },
-  { id: "lecturer", label: "Giảng viên", icon: <GraduationCap className="h-3.5 w-3.5" /> },
-  { id: "parent", label: "Phụ huynh", icon: <HeartHandshake className="h-3.5 w-3.5" /> },
+const ROLES: { id: UserRole; label: string }[] = [
+  { id: "student", label: "Sinh viên" },
+  { id: "lecturer", label: "Giảng viên" },
+  { id: "parent", label: "Phụ huynh" },
+];
+
+const WORKFLOW_STEPS = [
+  {
+    step: "01",
+    title: "Tải lên đa nguồn",
+    desc: "Kéo thả nhiều file PDF, Word, ảnh chụp vở viết, file ghi âm hoặc dán link YouTube bài giảng.",
+    accent: "text-[#0F2544] bg-[#EEF4FB] border-[#D8E4F2]",
+    icon: <Upload className="h-5 w-5 text-[#1E3A5F]" />,
+  },
+  {
+    step: "02",
+    title: "Phân tích & Trích dẫn RAG",
+    desc: "Gemini AI bóc tách cấu trúc kiến thức, gắn nhãn tách bạch [Từ tài liệu gốc] và [Lumi Mở rộng].",
+    accent: "text-[#6D28D9] bg-[#F3EEFF] border-[#DDD6FE]",
+    icon: <BrainCircuit className="h-5 w-5 text-[#7C3AED]" />,
+  },
+  {
+    step: "03",
+    title: "Tạo học liệu tức thì",
+    desc: "Tự động sinh Đề cương Cornell, Flashcard FSRS, Quiz Bloom, Podcast 2 MC và Slide .pptx.",
+    accent: "text-[#0E7490] bg-[#ECFEFF] border-[#A5F3FC]",
+    icon: <Layers className="h-5 w-5 text-[#0891B2]" />,
+  },
+  {
+    step: "04",
+    title: "Luyện tập & Đồng hành",
+    desc: "Sinh viên ôn chủ động, Giảng viên xem bản đồ lỗ hổng lớp học, Phụ huynh theo dõi có phân quyền.",
+    accent: "text-[#0F2544] bg-[#EEF4FB] border-[#D8E4F2]",
+    icon: <BarChart3 className="h-5 w-5 text-[#1E3A5F]" />,
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    quote:
+      "Trước mùa thi mình phải mở cùng lúc 4 ứng dụng. Với LumiNote, mình tải 3 file slide lên là có ngay đề cương Cornell kèm trích dẫn trang gốc và bộ thẻ FSRS ôn mỗi tối.",
+    name: "Nguyễn Minh Anh",
+    role: "Sinh viên năm 3 • Kinh tế Đối ngoại",
+    badge: "Sinh viên",
+    badgeCls: "bg-[#ECFEFF] text-[#0E7490]",
+  },
+  {
+    quote:
+      "Tôi không rành viết prompt AI nhưng giao diện 1 chạm của LumiNote giúp tạo ma trận đề thi theo thang Bloom và xuất file Word chỉ trong 2 phút, tiết kiệm rất nhiều thời gian soạn giảng.",
+    name: "TS. Trần Quang Minh",
+    role: "Giảng viên Đại học • Quản trị Kinh doanh",
+    badge: "Giảng viên",
+    badgeCls: "bg-[#EEF4FB] text-[#1E3A5F]",
+  },
+  {
+    quote:
+      "Tôi thích nhất là báo cáo tuần rất gọn gàng, không gây áp lực điểm số, lại chỉ hiển thị những thông tin con cho phép chia sẻ nên hai mẹ con trao đổi rất thoải mái.",
+    name: "Chị Lê Thu Hương",
+    role: "Phụ huynh học sinh lớp 11 • Hà Nội",
+    badge: "Phụ huynh",
+    badgeCls: "bg-[#F3EEFF] text-[#6D28D9]",
+  },
+];
+
+const FAQS = [
+  {
+    q: "LumiNote hỗ trợ những định dạng tài liệu nào?",
+    a: "Bạn có thể tải cùng lúc nhiều file PDF (bao gồm cả PDF dạng ảnh chụp/scan nhờ Gemini OCR), Word (.docx), TXT/Markdown, ảnh chụp vở viết hoặc bảng phấn (.png, .jpg), file ghi âm và link YouTube bài giảng.",
+  },
+  {
+    q: "Làm sao LumiNote tránh tình trạng AI bịa kiến thức (ảo giác)?",
+    a: "Mọi mục đề cương và câu hỏi đều bám sát văn bản bạn tải lên, đi kèm nhãn [Từ tài liệu gốc - Trang X] cho phép bấm đối chiếu trực tiếp. Phần ví dụ mở rộng luôn được tách riêng bằng nhãn [Lumi Mở rộng].",
+  },
+  {
+    q: "Phụ huynh có thể xem những thông tin nào của học sinh/sinh viên?",
+    a: "LumiNote áp dụng cơ chế phân quyền theo độ tuổi và sự đồng ý của học sinh. Phụ huynh chỉ xem được các mục đã được tài khoản học sinh liên kết cấp phép (tiến độ ôn tập, báo cáo tuần, giờ học).",
+  },
+  {
+    q: "Giảng viên có cần biết viết câu lệnh (Prompt) không?",
+    a: "Không. Không gian Giảng viên được thiết kế theo mô hình Zero-Prompt: chỉ cần tải giáo trình, kéo thanh trượt chọn tỷ lệ thang Bloom và bấm xuất trực tiếp ra file PowerPoint (.pptx) hoặc Word (.docx).",
+  },
+  {
+    q: "LumiNote có miễn phí để dùng thử không?",
+    a: "Có. Bạn có thể bắt đầu ngay miễn phí với các học liệu mẫu có sẵn hoặc tải tài liệu của riêng bạn lên để trải nghiệm toàn bộ 3 không gian Sinh viên, Giảng viên và Phụ huynh.",
+  },
 ];
 
 export default function LandingPage() {
@@ -46,6 +132,7 @@ export default function LandingPage() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [previewNb, setPreviewNb] = useState<StudyNotebook | null>(null);
   const [activePresetKey, setActivePresetKey] = useState<string | null>(null);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const goToWorkspace = (targetRole: UserRole, notebook?: StudyNotebook) => {
     saveRole(targetRole);
@@ -64,8 +151,7 @@ export default function LandingPage() {
   ) => {
     setUploadError(null);
     setActivePresetKey(presetKey);
-    const nb = createPresetNotebook(presetKey);
-    setPreviewNb(nb);
+    setPreviewNb(createPresetNotebook(presetKey));
   };
 
   const handleRealFileUpload = async (fileList: FileList | null) => {
@@ -85,7 +171,7 @@ export default function LandingPage() {
       setUploadError(
         err instanceof Error
           ? err.message
-          : "Không thể xử lý file. Hãy thử .pdf, .docx, .txt hoặc hình ảnh."
+          : "Không thể xử lý tài liệu. Hãy thử lại với .pdf, .docx, .txt hoặc ảnh."
       );
     } finally {
       setUploading(false);
@@ -94,57 +180,53 @@ export default function LandingPage() {
   };
 
   return (
-    <div
-      data-role={role}
-      className="lumi-shell min-h-screen flex flex-col bg-[#F8FAFC] text-[#1E293B]"
-    >
+    <div className="min-h-screen flex flex-col bg-[#F4F7FB] text-[#1E293B]">
       {/* =====================================================================
-          1. STICKY GLASSMORPHISM NAVBAR
+          1. MODERN MINIMALIST NAVBAR
          ===================================================================== */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          {/* Left: Brand Logo + Warm Amber Lumi Spark */}
-          <a href="#top" className="flex items-center gap-2.5 shrink-0 group">
-            <div className="relative h-9 w-9 rounded-xl bg-gradient-to-br from-[#0D9488] to-[#0F766E] flex items-center justify-center shadow-sm group-hover:-translate-y-0.5 transition">
-              <Sparkles className="h-5 w-5 text-[#F59E0B] fill-[#F59E0B]/30" />
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <a href="#top" className="flex items-center gap-2.5 shrink-0">
+            <div className="h-9 w-9 rounded-xl bg-[#0F2544] flex items-center justify-center shadow-xs">
+              <Sparkles className="h-4 w-4 text-[#22D3EE]" />
             </div>
-            <span className="font-heading text-xl font-extrabold tracking-[-0.02em] text-[#1E3A5F] whitespace-nowrap">
+            <span className="font-heading text-lg font-extrabold tracking-[-0.02em] text-[#0F2544] whitespace-nowrap">
               LumiNote
             </span>
           </a>
 
-          {/* Center: Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-6 text-sm font-heading font-semibold text-[#475569]">
-            <a href="#features" className="whitespace-nowrap hover:text-[#0D9488] transition">
+          <nav className="hidden lg:flex items-center gap-7 text-sm font-heading font-semibold text-[#475569]">
+            <a href="#roles" className="whitespace-nowrap hover:text-[#0F2544] transition">
+              Vai trò
+            </a>
+            <a href="#features" className="whitespace-nowrap hover:text-[#0F2544] transition">
               Tính năng
             </a>
-            <a href="#role-student" className="whitespace-nowrap hover:text-[#0D9488] transition">
-              Sinh viên
+            <a href="#workflow" className="whitespace-nowrap hover:text-[#0F2544] transition">
+              Quy trình AI
             </a>
-            <a href="#role-lecturer" className="whitespace-nowrap hover:text-[#0D9488] transition">
-              Giảng viên
+            <a href="#testimonials" className="whitespace-nowrap hover:text-[#0F2544] transition">
+              Đánh giá
             </a>
-            <a href="#role-parent" className="whitespace-nowrap hover:text-[#0D9488] transition">
-              Phụ huynh
+            <a href="#faq" className="whitespace-nowrap hover:text-[#0F2544] transition">
+              FAQ
             </a>
           </nav>
 
-          {/* Right: Quick Role Switcher + Primary CTA */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-[#F1F5F9] border border-slate-200">
+            <div className="hidden md:flex items-center gap-0.5 p-1 rounded-xl bg-[#F4F7FB] border border-slate-200">
               {ROLES.map((r) => (
                 <button
                   key={r.id}
                   type="button"
                   onClick={() => setRole(r.id)}
-                  className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-heading text-xs font-semibold transition ${
+                  className={`whitespace-nowrap px-3 py-1 rounded-lg font-heading text-xs font-semibold transition ${
                     role === r.id
-                      ? "bg-[#0D9488] text-white shadow-2xs"
-                      : "text-[#64748B] hover:text-[#1E3A5F]"
+                      ? "bg-white text-[#0F2544] shadow-xs"
+                      : "text-[#64748B] hover:text-[#0F2544]"
                   }`}
                 >
-                  {r.icon}
-                  <span>{r.label}</span>
+                  {r.label}
                 </button>
               ))}
             </div>
@@ -152,60 +234,37 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={() => goToWorkspace(role)}
-              className="whitespace-nowrap inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white font-heading text-xs sm:text-sm font-semibold shadow-sm hover:-translate-y-0.5 transition-all"
+              className="whitespace-nowrap inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F2544] hover:bg-[#1E3A5F] text-white font-heading text-xs sm:text-sm font-semibold shadow-xs transition"
             >
-              <span>Bắt đầu học miễn phí</span>
-              <ArrowRight className="h-4 w-4 text-[#F59E0B] shrink-0" />
+              <span>Bắt đầu miễn phí</span>
+              <ArrowRight className="h-4 w-4 shrink-0" />
             </button>
           </div>
         </div>
       </header>
 
       {/* =====================================================================
-          2. HERO SECTION + INTERACTIVE DROPZONE
+          2. HERO SECTION & INTERACTIVE UPLOAD DROPZONE
          ===================================================================== */}
-      <section
-        id="top"
-        className="relative overflow-hidden pt-8 pb-14 sm:pt-12 sm:pb-20 px-4 sm:px-6"
-      >
-        {/* Subtle Warm Ambient Glow */}
-        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-80 w-[680px] rounded-full bg-gradient-to-r from-[#0D9488]/15 via-[#F59E0B]/15 to-[#0D9488]/10 blur-3xl" />
-
-        <div className="relative max-w-5xl mx-auto text-center space-y-5">
-          {/* Duolingo-like motivation pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-2xs text-xs font-heading font-bold text-[#0F766E]">
-            <Flame className="h-4 w-4 text-[#F59E0B] fill-[#F59E0B]" />
-            <span>Thắp sáng tri thức • Chuẩn sư phạm Socratic Guardrails</span>
+      <section id="top" className="pt-12 pb-16 sm:pt-16 sm:pb-20 px-4 sm:px-6 bg-white border-b border-slate-200/70">
+        <div className="max-w-5xl mx-auto text-center space-y-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F3EEFF] border border-[#DDD6FE] text-xs font-heading font-semibold text-[#6D28D9]">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Nền tảng EdTech AI chuẩn sư phạm cho Sinh viên, Giảng viên &amp; Phụ huynh</span>
           </div>
 
-          <h1 className="font-heading text-3xl sm:text-5xl font-extrabold tracking-[-0.02em] text-[#1E3A5F] leading-[1.18] max-w-4xl mx-auto">
-            Thả tài liệu vào đây.
+          <h1 className="font-heading text-3xl sm:text-5xl lg:text-[52px] font-extrabold tracking-[-0.025em] text-[#0F2544] leading-[1.15] max-w-4xl mx-auto">
+            Tải tài liệu một lần.
             <br />
-            <span className="text-[#0D9488] whitespace-nowrap">Lumi thắp sáng</span> mọi kiến thức.
+            <span className="text-[#1E3A5F]">Sáng tỏ mọi kiến thức</span> cùng AI.
           </h1>
 
-          <p className="text-base sm:text-lg text-[#475569] max-w-3xl mx-auto leading-relaxed">
-            Tải lên PDF, Slide, link YouTube hay file ghi âm — tự động nhận{" "}
-            <strong className="text-[#1E3A5F] font-semibold">
-              Đề cương có trích dẫn
-            </strong>
-            ,{" "}
-            <strong className="text-[#1E3A5F] font-semibold">
-              Flashcard thông minh
-            </strong>
-            ,{" "}
-            <strong className="text-[#1E3A5F] font-semibold">
-              Quiz luyện thi
-            </strong>{" "}
-            và{" "}
-            <strong className="text-[#1E3A5F] font-semibold">
-              Slide thuyết trình
-            </strong>{" "}
-            trong 1 chạm.
+          <p className="text-base sm:text-lg text-[#475569] max-w-2xl mx-auto leading-relaxed">
+            Biến giáo trình PDF, Word, ảnh chụp vở viết hay link YouTube thành Đề cương có trích dẫn, Flashcard FSRS, Quiz luyện thi, Podcast 2 MC và Slide thuyết trình trong vài giây.
           </p>
 
-          {/* INTERACTIVE DROPZONE */}
-          <div className="pt-4 max-w-3xl mx-auto">
+          {/* Interactive Dropzone */}
+          <div className="pt-2 max-w-3xl mx-auto">
             <div
               onDragOver={(e) => {
                 e.preventDefault();
@@ -217,10 +276,10 @@ export default function LandingPage() {
                 setIsDragging(false);
                 handleRealFileUpload(e.dataTransfer.files);
               }}
-              className={`rounded-3xl border-2 border-dashed p-6 sm:p-8 bg-white/95 backdrop-blur-sm transition-all duration-300 ${
+              className={`rounded-2xl border-2 border-dashed p-6 sm:p-8 bg-[#F8FAFD] transition-all duration-200 ${
                 isDragging
-                  ? "border-[#0D9488] bg-[#ECFDF5]/60 shadow-[0_0_40px_rgba(13,148,136,0.2)] scale-[1.01]"
-                  : "border-[#0D9488]/45 shadow-[0_12px_40px_-10px_rgba(13,148,136,0.16)] hover:border-[#0D9488]"
+                  ? "border-[#7C3AED] bg-[#F3EEFF]/50"
+                  : "border-slate-300 hover:border-[#1E3A5F]"
               }`}
             >
               <input
@@ -237,433 +296,529 @@ export default function LandingPage() {
 
               <div
                 onClick={() => !uploading && fileInputRef.current?.click()}
-                className="cursor-pointer flex flex-col items-center gap-3 py-2"
+                className="cursor-pointer flex flex-col items-center gap-3 py-1"
               >
-                <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#0D9488] to-[#0F766E] text-white flex items-center justify-center shadow-md">
+                <div className="h-12 w-12 rounded-xl bg-[#0F2544] text-white flex items-center justify-center shadow-xs">
                   {uploading ? (
-                    <Loader2 className="h-7 w-7 animate-spin text-[#F59E0B]" />
+                    <Loader2 className="h-6 w-6 animate-spin text-[#22D3EE]" />
                   ) : (
-                    <Upload className="h-7 w-7 text-[#F59E0B]" />
+                    <Upload className="h-5 w-5 text-[#22D3EE]" />
                   )}
                 </div>
 
                 <div>
-                  <p className="font-heading text-base sm:text-lg font-bold text-[#1E3A5F]">
+                  <p className="font-heading text-sm sm:text-base font-bold text-[#0F2544]">
                     {uploading
-                      ? uploadStatus || "Lumi đang phân tích tài liệu & tạo 4 đầu ra..."
-                      : "Kéo thả nhiều PDF, Word, Hình ảnh cùng lúc hoặc bấm chọn"}
+                      ? uploadStatus || "Đang phân tích tài liệu..."
+                      : "Kéo thả nhiều file PDF, Word, ảnh chụp cùng lúc hoặc bấm để chọn"}
                   </p>
                   <p className="font-mono-badge text-xs text-[#64748B] mt-1">
-                    Không giới hạn số lượng tệp &amp; số chữ • Hỗ trợ .PDF • .DOCX • Ảnh chụp • Ghi âm
+                    Không giới hạn số lượng tệp &amp; số chữ • Tự động trích dẫn nguồn gốc
                   </p>
                 </div>
               </div>
 
               {uploadError && (
-                <p className="mt-3 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl py-2 px-3">
+                <p className="mt-3 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl py-2 px-3">
                   {uploadError}
                 </p>
               )}
 
-              {/* 3 Sample Document Quick-Try Buttons */}
-              <div className="mt-6 pt-5 border-t border-slate-100 space-y-2.5">
-                <p className="font-heading text-xs font-bold uppercase tracking-wider text-[#64748B]">
-                  Hoặc thử ngay với tài liệu mẫu (1 chạm xem trước 4 đầu ra):
+              {/* Quick Sample Triggers */}
+              <div className="mt-5 pt-5 border-t border-slate-200/80 space-y-2.5">
+                <p className="text-xs font-heading font-semibold text-[#64748B]">
+                  Hoặc xem trước ngay với học liệu mẫu:
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleSampleClick("kinh-te-so")}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-heading font-semibold transition hover:-translate-y-0.5 ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-heading font-semibold transition ${
                       activePresetKey === "kinh-te-so"
-                        ? "border-[#0D9488] bg-[#ECFDF5] text-[#047857]"
-                        : "border-slate-200 bg-[#F8FAFC] hover:border-[#0D9488] text-[#1E3A5F]"
+                        ? "border-[#1E3A5F] bg-[#0F2544] text-white"
+                        : "border-slate-200 bg-white hover:border-[#1E3A5F] text-[#0F2544]"
                     }`}
                   >
-                    <FileText className="h-4 w-4 text-[#1D4ED8]" />
+                    <FileText className="h-3.5 w-3.5 text-[#0891B2]" />
                     Giáo trình Kinh tế số.pdf
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleSampleClick("chuoi-cung-ung")}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-heading font-semibold transition hover:-translate-y-0.5 ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-heading font-semibold transition ${
                       activePresetKey === "chuoi-cung-ung"
-                        ? "border-[#0D9488] bg-[#ECFDF5] text-[#047857]"
-                        : "border-slate-200 bg-[#F8FAFC] hover:border-[#0D9488] text-[#1E3A5F]"
+                        ? "border-[#1E3A5F] bg-[#0F2544] text-white"
+                        : "border-slate-200 bg-white hover:border-[#1E3A5F] text-[#0F2544]"
                     }`}
                   >
-                    <Presentation className="h-4 w-4 text-[#F59E0B]" />
+                    <Presentation className="h-3.5 w-3.5 text-[#7C3AED]" />
                     Bài giảng Chuỗi cung ứng.pptx
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleSampleClick("youtube-ai")}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-heading font-semibold transition hover:-translate-y-0.5 ${
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-heading font-semibold transition ${
                       activePresetKey === "youtube-ai"
-                        ? "border-[#0D9488] bg-[#ECFDF5] text-[#047857]"
-                        : "border-slate-200 bg-[#F8FAFC] hover:border-[#0D9488] text-[#1E3A5F]"
+                        ? "border-[#1E3A5F] bg-[#0F2544] text-white"
+                        : "border-slate-200 bg-white hover:border-[#1E3A5F] text-[#0F2544]"
                     }`}
                   >
-                    <Youtube className="h-4 w-4 text-rose-600" />
+                    <Youtube className="h-3.5 w-3.5 text-rose-600" />
                     Link YouTube bài giảng
                   </button>
                 </div>
               </div>
 
-              {/* Instant Preview of 1 Upload -> N Outputs */}
+              {/* Instant 4-Output Preview */}
               {previewNb && (
-                <div className="mt-6 text-left rounded-2xl bg-[#F8FAFC] border border-[#CBD5E1] p-4 sm:p-5 space-y-4 animate-in fade-in duration-200">
+                <div className="mt-5 text-left rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4 shadow-xs lumi-subtab-panel">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <span className="font-mono-badge text-[11px] font-bold text-[#0D9488] uppercase">
-                        Xem trước tức thì • 1 lần tải lên → 4 đầu ra
+                      <span className="font-mono-badge text-[11px] font-semibold text-[#0891B2]">
+                        Xem trước kết quả AI
                       </span>
-                      <h3 className="font-heading text-base font-bold text-[#1E3A5F]">
+                      <h3 className="font-heading text-sm sm:text-base font-bold text-[#0F2544]">
                         {previewNb.title}
                       </h3>
                     </div>
-
                     <button
                       type="button"
                       onClick={() => goToWorkspace(role, previewNb)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white font-heading text-xs sm:text-sm font-bold shadow-xs transition hover:-translate-y-0.5"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F2544] hover:bg-[#1E3A5F] text-white font-heading text-xs font-semibold transition"
                     >
-                      <span>Mở toàn bộ trong Studio</span>
-                      <ArrowRight className="h-4 w-4" />
+                      <span>Mở trong Dashboard</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                    <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-1">
-                      <div className="font-heading font-bold text-[#1D4ED8] flex items-center gap-1">
-                        <BookOpen className="h-3.5 w-3.5" />
-                        1. Đề cương trích dẫn
-                      </div>
-                      <p className="text-[#475569] line-clamp-2">
-                        {previewNb.outline.sections[0]?.heading}
-                      </p>
-                      <span className="badge-source inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold">
-                        [{previewNb.outline.sections[0]?.citation}]
-                      </span>
+                    <div className="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3 space-y-1">
+                      <div className="font-heading font-bold text-[#0F2544]">1. Đề cương</div>
+                      <p className="text-[#475569] line-clamp-2">{previewNb.outline.sections[0]?.heading}</p>
                     </div>
-
-                    <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-1">
-                      <div className="font-heading font-bold text-[#0D9488] flex items-center gap-1">
-                        <Layers className="h-3.5 w-3.5" />
-                        2. Flashcard FSRS
-                      </div>
-                      <p className="text-[#475569] line-clamp-2">
-                        {previewNb.flashcards[0]?.front}
-                      </p>
-                      <span className="font-mono-badge text-[10px] font-semibold text-[#047857]">
-                        {previewNb.flashcards.length} thẻ thông minh
-                      </span>
+                    <div className="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3 space-y-1">
+                      <div className="font-heading font-bold text-[#0891B2]">2. Flashcard FSRS</div>
+                      <p className="text-[#475569] line-clamp-2">{previewNb.flashcards[0]?.front}</p>
                     </div>
-
-                    <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-1">
-                      <div className="font-heading font-bold text-[#B45309] flex items-center gap-1">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#F59E0B]" />
-                        3. Quiz thang Bloom
-                      </div>
-                      <p className="text-[#475569] line-clamp-2">
-                        {previewNb.quiz[0]?.question}
-                      </p>
-                      <span className="font-mono-badge text-[10px] font-semibold text-[#B45309]">
-                        {previewNb.quiz[0]?.bloomLevel}
-                      </span>
+                    <div className="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3 space-y-1">
+                      <div className="font-heading font-bold text-[#6D28D9]">3. Quiz Bloom</div>
+                      <p className="text-[#475569] line-clamp-2">{previewNb.quiz[0]?.question}</p>
                     </div>
-
-                    <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-1">
-                      <div className="font-heading font-bold text-[#1E3A5F] flex items-center gap-1">
-                        <Presentation className="h-3.5 w-3.5" />
-                        4. Slide .pptx + Notes
-                      </div>
-                      <p className="text-[#475569] line-clamp-2">
-                        {previewNb.slideDeck.slides[1]?.title || previewNb.slideDeck.title}
-                      </p>
-                      <span className="font-mono-badge text-[10px] font-semibold text-[#64748B]">
-                        {previewNb.slideDeck.slides.length} slide + Q&amp;A
-                      </span>
+                    <div className="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3 space-y-1">
+                      <div className="font-heading font-bold text-[#0F2544]">4. Slide .pptx</div>
+                      <p className="text-[#475569] line-clamp-2">{previewNb.slideDeck.title}</p>
                     </div>
                   </div>
                 </div>
               )}
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* =====================================================================
-          3. BENTO GRID: "1 LẦN TẢI LÊN — N ĐẦU RA"
-         ===================================================================== */}
-      <section id="features" className="py-16 px-4 sm:px-6 max-w-7xl mx-auto w-full">
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-          <span className="font-mono-badge text-xs font-bold uppercase tracking-widest text-[#0D9488]">
-            Workflow 2.0 • Chống học vẹt
-          </span>
-          <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#1E3A5F]">
-            1 Lần Tải Lên — N Đầu Ra Đồng Bộ
-          </h2>
-          <p className="text-sm sm:text-base text-[#64748B]">
-            Không còn phải chắp vá 4–5 ứng dụng rời rạc. Mọi tài liệu được biến thành hệ sinh thái học tập hoàn chỉnh.
-          </p>
-        </div>
-
-        {/* Asymmetric Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-          {/* Card 1 (Wide 7 cols): Cornell & Mindmap + Source Labels */}
-          <div className="md:col-span-7 lumi-card-interactive p-6 sm:p-7 flex flex-col justify-between gap-5">
-            <div className="space-y-2.5">
-              <div className="h-11 w-11 rounded-2xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center">
-                <BookOpen className="h-6 w-6" />
-              </div>
-              <h3 className="font-heading text-xl font-bold text-[#1E3A5F]">
-                1. Đề cương Cornell &amp; Mindmap có gắn nhãn nguồn
-              </h3>
-              <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
-                Tự động biên soạn 4 định dạng (Cornell, Sơ đồ tư duy, Bảng so sánh, Cheat Sheet 1 trang). Mọi kiến thức đều được tách bạch minh bạch chống ảo giác AI.
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-4 space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="badge-source inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold">
-                  <BookmarkCheck className="h-3.5 w-3.5" />
-                  [Từ tài liệu gốc - Trang 1]
-                </span>
-                <span className="text-xs text-[#475569]">
-                  Định nghĩa chuẩn xác theo giáo trình của giảng viên
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="badge-enrichment inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold">
-                  <Lightbulb className="h-3.5 w-3.5" />
-                  [Lumi Mở rộng]
-                </span>
-                <span className="text-xs text-[#475569]">
-                  Ví dụ thực tế tại Việt Nam giúp hiểu sâu ngay lập tức
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2 (5 cols): FSRS Flashcard & Quiz */}
-          <div className="md:col-span-5 lumi-card-interactive p-6 sm:p-7 flex flex-col justify-between gap-5">
-            <div className="space-y-2.5">
-              <div className="h-11 w-11 rounded-2xl bg-[#ECFDF5] text-[#0D9488] flex items-center justify-center">
-                <Layers className="h-6 w-6" />
-              </div>
-              <h3 className="font-heading text-xl font-bold text-[#1E3A5F]">
-                2. Flashcard FSRS &amp; Quiz mẹo nhớ
-              </h3>
-              <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
-                Thuật toán lặp lại ngắt quãng FSRS tự tính đường cong quên lãng, kết hợp Quiz thang Bloom có giải thích chi tiết và Memory Tip.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-4 gap-1.5 font-mono-badge text-[11px] font-bold text-center">
-              <div className="py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">
-                Quên • 15m
-              </div>
-              <div className="py-2 rounded-xl bg-amber-50 text-[#B45309] border border-amber-200">
-                Khó • 12h
-              </div>
-              <div className="py-2 rounded-xl bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
-                Tốt • 2d
-              </div>
-              <div className="py-2 rounded-xl bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
-                Dễ • 5d
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3 (5 cols): Slide Studio .pptx */}
-          <div className="md:col-span-5 lumi-card-interactive p-6 sm:p-7 flex flex-col justify-between gap-5">
-            <div className="space-y-2.5">
-              <div className="h-11 w-11 rounded-2xl bg-amber-50 text-[#D97706] flex items-center justify-center">
-                <Presentation className="h-6 w-6" />
-              </div>
-              <h3 className="font-heading text-xl font-bold text-[#1E3A5F]">
-                3. Studio Slide .pptx kèm kịch bản nói
-              </h3>
-              <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
-                Xuất thẳng file PowerPoint (.pptx) chuẩn bố cục, viết sẵn Speaker Notes từng slide và dự đoán 5 câu hỏi phản biện từ hội đồng.
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-[#1E3A5F] text-white p-4 flex items-center justify-between">
-              <div>
-                <div className="font-mono-badge text-[10px] text-[#F59E0B] uppercase font-bold">
-                  1-Click Export
-                </div>
-                <div className="font-heading text-sm font-bold">
-                  Slide_Thuyet_Trinh.pptx
-                </div>
-              </div>
-              <span className="px-2.5 py-1 rounded-lg bg-[#F59E0B] text-[#1E3A5F] font-mono-badge text-xs font-extrabold">
-                + Q&amp;A
-              </span>
-            </div>
-          </div>
-
-          {/* Card 4 (Wide 7 cols): LumiShorts & Podcast 2 MC */}
-          <div className="md:col-span-7 lumi-card-interactive p-6 sm:p-7 flex flex-col justify-between gap-5 bg-gradient-to-br from-white to-[#ECFDF5]/50">
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-2">
-                <div className="h-11 w-11 rounded-2xl bg-[#0D9488] text-white flex items-center justify-center">
-                  <Zap className="h-6 w-6 text-[#F59E0B]" />
-                </div>
-                <div className="h-11 w-11 rounded-2xl bg-[#1E3A5F] text-white flex items-center justify-center">
-                  <Mic className="h-5 w-5 text-[#F59E0B]" />
-                </div>
-              </div>
-              <h3 className="font-heading text-xl font-bold text-[#1E3A5F]">
-                4. LumiShorts &amp; Podcast 2 MC tiếng Việt
-              </h3>
-              <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
-                Biến 20 trang đề cương khô khan thành chuỗi thẻ lướt dọc 30 giây tương tác (LumiShorts) và bản Audio Podcast 2 MC đối thoại tự nhiên để ôn bài mọi lúc mọi nơi.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-heading text-xs font-bold text-[#1E3A5F]">
-                <Flame className="h-4 w-4 text-[#F59E0B]" />
-                LumiShorts 30s/thẻ
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-heading text-xs font-bold text-[#0D9488]">
-                <Volume2 className="h-4 w-4" />
-                Audio Overview 2 MC
-              </span>
-            </div>
+          {/* Trust Stats Bar */}
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs font-medium text-[#64748B]">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-[#0891B2]" />
+              Trích dẫn từng trang chống ảo giác AI
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-[#7C3AED]" />
+              Phân quyền riêng tư minh bạch cho 3 vai trò
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-4 w-4 text-[#1E3A5F]" />
+              Tiết kiệm 70% thời gian tổng hợp &amp; soạn bài
+            </span>
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          4. 3-ROLE INTERACTIVE SHOWCASE (Click -> Direct to Dashboard)
+          3. THREE ROLE-SELECTION CARDS (STUDENT, TEACHER, PARENT)
          ===================================================================== */}
-      <section className="py-16 px-4 sm:px-6 max-w-7xl mx-auto w-full">
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-          <span className="font-mono-badge text-xs font-bold uppercase tracking-widest text-[#0D9488]">
-            Adaptive UI/UX • Cá nhân hóa theo vai trò
+      <section id="roles" className="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full">
+        <div className="text-center max-w-2xl mx-auto mb-12 space-y-2.5">
+          <span className="font-mono-badge text-xs font-semibold uppercase tracking-wider text-[#0891B2]">
+            Hệ sinh thái 3 vai trò
           </span>
-          <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#1E3A5F]">
-            Chọn Không Gian Của Riêng Bạn
+          <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#0F2544]">
+            Một nền tảng — Ba không gian chuyên biệt
           </h2>
-          <p className="text-sm sm:text-base text-[#64748B]">
-            Bấm vào từng thẻ để trải nghiệm ngay giao diện, cỡ chữ và bộ công cụ được thiết kế riêng cho từng đối tượng.
+          <p className="text-sm sm:text-base text-[#475569]">
+            Mỗi vai trò sở hữu bảng điều khiển và công cụ riêng biệt trên cùng một hệ thống thiết kế thống nhất.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Card 1: Sinh viên (Teal #0D9488) */}
+          {/* Student Card */}
           <button
-            id="role-student"
             type="button"
             onClick={() => goToWorkspace("student")}
-            className="group text-left rounded-3xl p-7 bg-gradient-to-br from-[#0D9488] to-[#0F766E] text-white shadow-lg hover:-translate-y-1.5 hover:shadow-xl transition-all duration-200 flex flex-col justify-between gap-6"
+            className="group text-left lumi-card-interactive p-7 flex flex-col justify-between gap-6"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="h-12 w-12 rounded-2xl bg-white/15 flex items-center justify-center">
-                  <User className="h-6 w-6 text-[#F59E0B]" />
+                <div className="h-12 w-12 rounded-xl bg-[#ECFEFF] text-[#0891B2] flex items-center justify-center">
+                  <User className="h-6 w-6" />
                 </div>
-                <span className="font-mono-badge text-xs font-semibold px-3 py-1 rounded-full bg-white/15">
-                  15.5px • Dark/Light
+                <span className="font-mono-badge text-xs font-semibold px-2.5 py-1 rounded-full bg-[#ECFEFF] text-[#0E7490]">
+                  Student Dashboard
                 </span>
               </div>
-
-              <h3 className="font-heading text-2xl font-extrabold">
-                Giới trẻ &amp; Sinh viên
+              <h3 className="font-heading text-xl font-bold text-[#0F2544]">
+                Dành cho Sinh viên &amp; Học sinh
               </h3>
-              <p className="text-sm sm:text-base text-teal-50/90 leading-relaxed">
-                Học như chơi với <strong>LumiShorts</strong>, <strong>Dạy lại cho Lumi</strong> (Feynman), Đấu trường Quiz &amp; <strong>Lộ trình ôn thi ngược</strong>.
+              <p className="text-sm text-[#475569] leading-relaxed">
+                Quản lý tài liệu cá nhân, học sâu bằng đề cương Cornell, Flashcard FSRS, Quiz Bloom, Podcast 2 MC và luyện nói Feynman với gia sư Socratic.
               </p>
+              <ul className="space-y-2 text-xs text-[#334155]">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-[#0891B2] shrink-0" />
+                  Đề cương trích dẫn &amp; Flashcard lặp lại ngắt quãng
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-[#0891B2] shrink-0" />
+                  Theo dõi tiến độ học tập &amp; lộ trình ôn thi ngược
+                </li>
+              </ul>
             </div>
-
-            <div className="inline-flex items-center gap-2 font-heading text-sm font-extrabold text-[#F59E0B] group-hover:translate-x-1 transition">
-              <span>Vào không gian Sinh viên</span>
-              <ArrowRight className="h-4 w-4" />
+            <div className="pt-4 border-t border-slate-100 inline-flex items-center gap-2 font-heading text-sm font-bold text-[#0F2544] group-hover:text-[#0891B2] transition">
+              <span>Mở không gian Sinh viên</span>
+              <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition" />
             </div>
           </button>
 
-          {/* Card 2: Giảng viên (Deep Navy #1E3A5F) */}
+          {/* Teacher Card */}
           <button
-            id="role-lecturer"
             type="button"
             onClick={() => goToWorkspace("lecturer")}
-            className="group text-left rounded-3xl p-7 bg-gradient-to-br from-[#1E3A5F] to-[#132944] text-white shadow-lg hover:-translate-y-1.5 hover:shadow-xl transition-all duration-200 flex flex-col justify-between gap-6"
+            className="group text-left lumi-card-interactive p-7 flex flex-col justify-between gap-6"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="h-12 w-12 rounded-2xl bg-white/12 flex items-center justify-center">
-                  <GraduationCap className="h-6 w-6 text-[#F59E0B]" />
+                <div className="h-12 w-12 rounded-xl bg-[#EEF4FB] text-[#1E3A5F] flex items-center justify-center">
+                  <GraduationCap className="h-6 w-6" />
                 </div>
-                <span className="font-mono-badge text-xs font-semibold px-3 py-1 rounded-full bg-white/12 inline-flex items-center gap-1">
-                  <BarChart3 className="h-3.5 w-3.5" />
-                  Zero-Prompt
+                <span className="font-mono-badge text-xs font-semibold px-2.5 py-1 rounded-full bg-[#EEF4FB] text-[#1E3A5F]">
+                  Teacher Dashboard
                 </span>
               </div>
-
-              <h3 className="font-heading text-2xl font-extrabold">
-                Giảng viên &amp; Giáo viên
+              <h3 className="font-heading text-xl font-bold text-[#0F2544]">
+                Dành cho Giảng viên &amp; Giáo viên
               </h3>
-              <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
-                Giao diện 1 chạm không cần Prompt: <strong>Tạo Slide giảng dạy</strong>, <strong>Ngân hàng đề Bloom</strong> &amp; <strong>Bản đồ nhiệt lỗ hổng lớp học</strong>.
+              <p className="text-sm text-[#475569] leading-relaxed">
+                Quản lý học phần, thư viện tài liệu, sinh giáo án &amp; slide 1 chạm, tạo ngân hàng đề thi theo thang Bloom xuất Word và phân tích lỗ hổng lớp học.
               </p>
+              <ul className="space-y-2 text-xs text-[#334155]">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-[#1E3A5F] shrink-0" />
+                  Giao diện Zero-Prompt — xuất .pptx và .docx trực tiếp
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-[#1E3A5F] shrink-0" />
+                  Bản đồ nhiệt lỗ hổng lớp &amp; xác thực hiểu bài 2 phút
+                </li>
+              </ul>
             </div>
-
-            <div className="inline-flex items-center gap-2 font-heading text-sm font-extrabold text-[#F59E0B] group-hover:translate-x-1 transition">
-              <span>Vào không gian Giảng viên</span>
-              <ArrowRight className="h-4 w-4" />
+            <div className="pt-4 border-t border-slate-100 inline-flex items-center gap-2 font-heading text-sm font-bold text-[#0F2544] group-hover:text-[#1E3A5F] transition">
+              <span>Mở không gian Giảng viên</span>
+              <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition" />
             </div>
           </button>
 
-          {/* Card 3: Phụ huynh (Warm Amber #F59E0B) */}
+          {/* Parent Card */}
           <button
-            id="role-parent"
             type="button"
             onClick={() => goToWorkspace("parent")}
-            className="group text-left rounded-3xl p-7 bg-gradient-to-br from-[#FEF3C7] via-[#FDE68A] to-[#F59E0B]/85 text-[#152C48] border border-amber-300 shadow-lg hover:-translate-y-1.5 hover:shadow-xl transition-all duration-200 flex flex-col justify-between gap-6"
+            className="group text-left lumi-card-interactive p-7 flex flex-col justify-between gap-6"
           >
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="h-12 w-12 rounded-2xl bg-white/75 flex items-center justify-center">
-                  <HeartHandshake className="h-6 w-6 text-[#0D9488]" />
+                <div className="h-12 w-12 rounded-xl bg-[#F3EEFF] text-[#7C3AED] flex items-center justify-center">
+                  <HeartHandshake className="h-6 w-6" />
                 </div>
-                <span className="font-mono-badge text-xs font-bold px-3 py-1 rounded-full bg-white/75 text-[#152C48]">
-                  Chữ lớn 18.5px
+                <span className="font-mono-badge text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F3EEFF] text-[#6D28D9]">
+                  Parent Dashboard
                 </span>
               </div>
-
-              <h3 className="font-heading text-2xl font-extrabold">
-                Bậc Phụ huynh
+              <h3 className="font-heading text-xl font-bold text-[#0F2544]">
+                Dành cho Phụ huynh
               </h3>
-              <p className="text-sm sm:text-base text-[#1E293B] leading-relaxed">
-                <strong>Báo cáo 3 dòng</strong> tinh gọn qua Zalo/Email, <strong>Bộ câu hỏi đố vui cùng con</strong> trên bàn ăn &amp; <strong>Nghe tóm tắt bằng giọng nói</strong>.
+              <p className="text-sm text-[#475569] leading-relaxed">
+                Đồng hành nhẹ nhàng qua báo cáo tuần 3 dòng, theo dõi sức khỏe giờ học, nhận thông báo kịp thời và chỉ xem dữ liệu được học sinh cấp quyền.
               </p>
+              <ul className="space-y-2 text-xs text-[#334155]">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-[#7C3AED] shrink-0" />
+                  Quản lý nhiều hồ sơ học sinh liên kết minh bạch
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-[#7C3AED] shrink-0" />
+                  Nghe báo cáo giọng nói &amp; gợi ý câu đố vui bàn ăn
+                </li>
+              </ul>
             </div>
-
-            <div className="inline-flex items-center gap-2 font-heading text-sm font-extrabold text-[#0F766E] group-hover:translate-x-1 transition">
-              <span>Vào Góc Phụ huynh</span>
-              <ArrowRight className="h-4 w-4" />
+            <div className="pt-4 border-t border-slate-100 inline-flex items-center gap-2 font-heading text-sm font-bold text-[#0F2544] group-hover:text-[#7C3AED] transition">
+              <span>Mở không gian Phụ huynh</span>
+              <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition" />
             </div>
           </button>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="mt-auto border-t border-slate-200 bg-white py-8 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-[#64748B]">
-          <div className="flex items-center gap-2 font-heading font-bold text-[#1E3A5F]">
-            <Sparkles className="h-4 w-4 text-[#F59E0B]" />
-            <span>LumiNote — Thắp sáng tri thức</span>
+      {/* =====================================================================
+          4. FEATURE INTRODUCTION
+         ===================================================================== */}
+      <section id="features" className="py-16 sm:py-20 px-4 sm:px-6 bg-white border-y border-slate-200/70">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-12 space-y-2.5">
+            <span className="font-mono-badge text-xs font-semibold uppercase tracking-wider text-[#7C3AED]">
+              Bộ công cụ học tập AI
+            </span>
+            <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#0F2544]">
+              Đầy đủ mọi công cụ trong một trải nghiệm gọn gàng
+            </h2>
           </div>
-          <p>
-            Thiết kế cho hệ sinh thái học tập Việt Nam • Học chủ động theo triết lý Socratic
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              {
+                icon: <BookOpen className="h-5 w-5 text-[#1E3A5F]" />,
+                iconBg: "bg-[#EEF4FB]",
+                title: "Đề cương trích dẫn 2 cột",
+                desc: "Chuyển đổi mượt giữa Ghi chú Cornell, Sơ đồ tư duy và Tóm tắt 1 trang; bấm trích dẫn để đối chiếu đúng trang gốc.",
+              },
+              {
+                icon: <Layers className="h-5 w-5 text-[#0891B2]" />,
+                iconBg: "bg-[#ECFEFF]",
+                title: "Flashcard FSRS & Quiz Bloom",
+                desc: "Tự tính lịch ôn theo đường cong trí nhớ, kết hợp trắc nghiệm 4 mức tư duy kèm giải thích và mẹo ghi nhớ nhanh.",
+              },
+              {
+                icon: <Mic className="h-5 w-5 text-[#7C3AED]" />,
+                iconBg: "bg-[#F3EEFF]",
+                title: "Podcast 2 MC & Luyện nói",
+                desc: "Giọng đọc Neural 2 MC tiếng Việt tự nhiên và chế độ giảng lại bài (Feynman) giúp phát hiện lỗ hổng tư duy.",
+              },
+              {
+                icon: <Presentation className="h-5 w-5 text-[#1E3A5F]" />,
+                iconBg: "bg-[#EEF4FB]",
+                title: "Studio Slide & Đề thi",
+                desc: "Tạo slide thuyết trình kèm kịch bản nói, 5 câu hỏi phản biện Q&A và xuất thẳng ra PowerPoint (.pptx) hoặc Word (.docx).",
+              },
+            ].map((f, i) => (
+              <div key={i} className="lumi-card p-6 space-y-3.5">
+                <div className={`h-11 w-11 rounded-xl ${f.iconBg} flex items-center justify-center`}>
+                  {f.icon}
+                </div>
+                <h3 className="font-heading text-base font-bold text-[#0F2544]">
+                  {f.title}
+                </h3>
+                <p className="text-sm text-[#475569] leading-relaxed">{f.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          5. AI LEARNING WORKFLOW ILLUSTRATION
+         ===================================================================== */}
+      <section id="workflow" className="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full">
+        <div className="text-center max-w-2xl mx-auto mb-12 space-y-2.5">
+          <span className="font-mono-badge text-xs font-semibold uppercase tracking-wider text-[#0891B2]">
+            Kiến trúc học tập thông minh
+          </span>
+          <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#0F2544]">
+            Quy trình AI từ tài liệu thô đến hiểu sâu bản chất
+          </h2>
+          <p className="text-sm sm:text-base text-[#475569]">
+            4 bước khép kín giúp bạn không còn học vẹt mà làm chủ hoàn toàn kiến thức.
           </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 relative">
+          {WORKFLOW_STEPS.map((w, idx) => (
+            <div key={w.step} className="lumi-card p-6 space-y-4 relative">
+              <div className="flex items-center justify-between">
+                <div className={`h-11 w-11 rounded-xl border flex items-center justify-center ${w.accent}`}>
+                  {w.icon}
+                </div>
+                <span className="font-mono-badge text-xs font-bold text-[#94A3B8]">
+                  BƯỚC {w.step}
+                </span>
+              </div>
+              <h3 className="font-heading text-base font-bold text-[#0F2544]">
+                {w.title}
+              </h3>
+              <p className="text-sm text-[#475569] leading-relaxed">{w.desc}</p>
+              {idx < WORKFLOW_STEPS.length - 1 && (
+                <div className="hidden lg:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10 h-6 w-6 rounded-full bg-white border border-slate-200 items-center justify-center text-[#94A3B8]">
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          6. TESTIMONIALS SECTION
+         ===================================================================== */}
+      <section id="testimonials" className="py-16 sm:py-20 px-4 sm:px-6 bg-white border-y border-slate-200/70">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-12 space-y-2.5">
+            <span className="font-mono-badge text-xs font-semibold uppercase tracking-wider text-[#7C3AED]">
+              Phản hồi thực tế
+            </span>
+            <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#0F2544]">
+              Được tin dùng bởi người học, giảng viên và gia đình
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {TESTIMONIALS.map((t, idx) => (
+              <div key={idx} className="lumi-card p-6 sm:p-7 flex flex-col justify-between gap-5">
+                <div className="space-y-3.5">
+                  <div className="flex items-center gap-1 text-[#0891B2]">
+                    {Array.from({ length: 5 }).map((_, s) => (
+                      <Star key={s} className="h-4 w-4 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-sm text-[#334155] leading-relaxed">
+                    &ldquo;{t.quote}&rdquo;
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div>
+                    <div className="font-heading text-sm font-bold text-[#0F2544]">
+                      {t.name}
+                    </div>
+                    <div className="text-xs text-[#64748B]">{t.role}</div>
+                  </div>
+                  <span className={`font-heading text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${t.badgeCls}`}>
+                    {t.badge}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          7. FAQ SECTION
+         ===================================================================== */}
+      <section id="faq" className="py-16 sm:py-20 px-4 sm:px-6 max-w-4xl mx-auto w-full">
+        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2.5">
+          <span className="font-mono-badge text-xs font-semibold uppercase tracking-wider text-[#0891B2]">
+            Câu hỏi thường gặp
+          </span>
+          <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#0F2544]">
+            Giải đáp nhanh về LumiNote
+          </h2>
+        </div>
+
+        <div className="space-y-3">
+          {FAQS.map((item, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <div key={idx} className="lumi-card overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
+                  className="w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 font-heading text-sm sm:text-base font-bold text-[#0F2544] hover:bg-[#F8FAFD] transition"
+                >
+                  <span>{item.q}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-[#64748B] shrink-0 transition-transform duration-200 ${
+                      isOpen ? "rotate-180 text-[#0F2544]" : ""
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="px-6 pb-5 text-sm text-[#475569] leading-relaxed border-t border-slate-100 pt-3.5 lumi-subtab-panel">
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          8. PROFESSIONAL FOOTER
+         ===================================================================== */}
+      <footer className="mt-auto bg-[#0F2544] text-slate-300 py-12 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-white/10">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-8 w-8 rounded-lg bg-white/10 flex items-center justify-center">
+                <Sparkles className="h-4 w-4 text-[#22D3EE]" />
+              </div>
+              <span className="font-heading text-lg font-extrabold text-white">
+                LumiNote
+              </span>
+            </div>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Hệ sinh thái học tập, giảng dạy và đồng hành ứng dụng AI theo chuẩn sư phạm Socratic cho giáo dục hiện đại.
+            </p>
+          </div>
+
+          <div className="space-y-2.5 text-xs">
+            <div className="font-heading font-bold text-white uppercase tracking-wider">
+              Sản phẩm
+            </div>
+            <ul className="space-y-2">
+              <li><a href="#features" className="hover:text-white transition">Đề cương trích dẫn</a></li>
+              <li><a href="#features" className="hover:text-white transition">Flashcard FSRS &amp; Quiz</a></li>
+              <li><a href="#features" className="hover:text-white transition">Podcast 2 MC &amp; Feynman</a></li>
+              <li><a href="#features" className="hover:text-white transition">Studio Slide .pptx</a></li>
+            </ul>
+          </div>
+
+          <div className="space-y-2.5 text-xs">
+            <div className="font-heading font-bold text-white uppercase tracking-wider">
+              Không gian vai trò
+            </div>
+            <ul className="space-y-2">
+              <li>
+                <button type="button" onClick={() => goToWorkspace("student")} className="hover:text-white transition">
+                  Bảng điều khiển Sinh viên
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => goToWorkspace("lecturer")} className="hover:text-white transition">
+                  Bảng điều khiển Giảng viên
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => goToWorkspace("parent")} className="hover:text-white transition">
+                  Bảng điều khiển Phụ huynh
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-2.5 text-xs">
+            <div className="font-heading font-bold text-white uppercase tracking-wider">
+              Hỗ trợ &amp; Bảo mật
+            </div>
+            <ul className="space-y-2">
+              <li><a href="#workflow" className="hover:text-white transition">Kiến trúc chống ảo giác RAG</a></li>
+              <li><a href="#faq" className="hover:text-white transition">Quyền riêng tư theo độ tuổi</a></li>
+              <li><a href="#faq" className="hover:text-white transition">Câu hỏi thường gặp</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto pt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+          <span>© 2026 LumiNote EdTech. Bảo lưu mọi quyền.</span>
+          <span>Thiết kế cho trải nghiệm học tập chủ động &amp; minh bạch</span>
         </div>
       </footer>
     </div>

@@ -13,117 +13,110 @@
 }
 
 /* ==========================================================================
-   LUMINOTE DESIGN SYSTEM TOKENS (Adaptive 3-Role + Student Light/Dark)
-   Brand:
-   - Primary Teal: #0D9488 -> #0F766E
-   - Heading Deep Navy: #1E3A5F
-   - Lumi Light Accent (Amber): #F59E0B
-   - Source Badge [Từ tài liệu gốc]: bg #EFF6FF / text #1D4ED8
-   - Enrich Badge [Lumi Mở rộng]: bg #ECFDF5 / text #047857
+   LUMINOTE EDTECH SAAS DESIGN SYSTEM
+   - Background: Clean White (#FFFFFF) & Soft Blue (#F4F7FB)
+   - Primary: Navy Blue (#0F2544 / #1E3A5F)
+   - Supporting Accents: Soft Purple (#7C3AED / #F3EEFF) & Cyan (#0891B2 / #ECFEFF)
    ========================================================================== */
 
 :root {
-  --lumi-bg: #F7F8FA;
+  --lumi-bg: #F4F7FB;
   --lumi-card: #FFFFFF;
-  --lumi-card-muted: #F8FAFC;
-  --lumi-border: rgba(15, 23, 42, 0.085);
-  --lumi-navy: #0F172A;
+  --lumi-card-muted: #F8FAFD;
+  --lumi-border: #E2E8F0;
+  --lumi-navy: #0F2544;
+  --lumi-primary: #1E3A5F;
+  --lumi-primary-hover: #0F2544;
+  --lumi-purple: #7C3AED;
+  --lumi-purple-soft: #F3EEFF;
+  --lumi-cyan: #0891B2;
+  --lumi-cyan-soft: #ECFEFF;
   --lumi-text: #1E293B;
   --lumi-muted: #64748B;
-  --lumi-teal: #0D9488;
-  --lumi-teal-hover: #0F766E;
-  --lumi-amber: #F59E0B;
-  --lumi-amber-hover: #D97706;
 
   --lumi-font-size: 15px;
   --lumi-line-height: 1.65;
-  --lumi-radius: 0.875rem; /* 14px sleek modern radius */
-  --lumi-btn-min-h: 38px;
-  --lumi-shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -12px rgba(15, 23, 42, 0.07);
-  --lumi-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 12px 26px -12px rgba(15, 23, 42, 0.1);
+  --lumi-radius: 0.875rem;
+  --lumi-btn-min-h: 40px;
+  --lumi-shadow-soft: 0 1px 2px rgba(15, 37, 68, 0.04), 0 8px 24px -12px rgba(15, 37, 68, 0.08);
+  --lumi-shadow-hover: 0 4px 12px rgba(15, 37, 68, 0.06), 0 14px 28px -12px rgba(15, 37, 68, 0.12);
 }
 
-/* 1. Chế độ Sinh viên (Student) — 15px, tinh tế, hỗ trợ Light/Dark */
 [data-role="student"] {
-  --lumi-bg: #F7F8FA;
+  --lumi-bg: #F4F7FB;
   --lumi-card: #FFFFFF;
-  --lumi-card-muted: #F8FAFC;
-  --lumi-border: rgba(15, 23, 42, 0.085);
-  --lumi-navy: #0F172A;
+  --lumi-card-muted: #F8FAFD;
+  --lumi-border: #E2E8F0;
+  --lumi-navy: #0F2544;
   --lumi-text: #1E293B;
   --lumi-muted: #64748B;
   --lumi-font-size: 15px;
   --lumi-line-height: 1.65;
   --lumi-radius: 0.875rem;
-  --lumi-btn-min-h: 38px;
+  --lumi-btn-min-h: 40px;
 }
 
-/* Chế độ Sinh viên — Dark Mode (Linear Slate-Navy dịu mắt) */
 [data-role="student"][data-theme="dark"] {
-  --lumi-bg: #0B1120;
-  --lumi-card: #111827;
-  --lumi-card-muted: #162032;
-  --lumi-border: rgba(255, 255, 255, 0.09);
+  --lumi-bg: #0B1220;
+  --lumi-card: #111B2E;
+  --lumi-card-muted: #162238;
+  --lumi-border: rgba(148, 163, 184, 0.16);
   --lumi-navy: #F8FAFC;
   --lumi-text: #E2E8F0;
   --lumi-muted: #94A3B8;
-  --lumi-shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
-  --lumi-shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --lumi-shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.3), 0 10px 26px -12px rgba(0, 0, 0, 0.5);
+  --lumi-shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
-/* 2. Chế độ Giảng viên (Lecturer) — 15px, sáng sạch, rounded-xl, tối ưu bảng biểu */
 [data-role="lecturer"] {
-  --lumi-bg: #F8FAFC;
+  --lumi-bg: #F4F7FB;
   --lumi-card: #FFFFFF;
-  --lumi-card-muted: #F1F5F9;
-  --lumi-border: #CBD5E1;
-  --lumi-navy: #1E3A5F;
+  --lumi-card-muted: #F8FAFD;
+  --lumi-border: #DCE4F0;
+  --lumi-navy: #0F2544;
   --lumi-text: #0F172A;
   --lumi-muted: #475569;
-  --lumi-font-size: 15px;
+  --lumi-font-size: 14.5px;
   --lumi-line-height: 1.6;
-  --lumi-radius: 0.75rem; /* 12px = rounded-xl */
+  --lumi-radius: 0.75rem;
   --lumi-btn-min-h: 38px;
 }
 
-/* 3. Chế độ Phụ huynh (Parent) — 18.5px, line-height 1.75, nền kem ấm #FFFDF9, nút >= 48px, tương phản cao */
 [data-role="parent"] {
-  --lumi-bg: #FFFDF9;
+  --lumi-bg: #F6F9FD;
   --lumi-card: #FFFFFF;
-  --lumi-card-muted: #FEF7EC;
-  --lumi-border: #E6DEC8;
-  --lumi-navy: #152C48;
-  --lumi-text: #111827;
-  --lumi-muted: #374151;
-  --lumi-font-size: 18.5px;
-  --lumi-line-height: 1.75;
+  --lumi-card-muted: #F0F5FC;
+  --lumi-border: #D8E2F0;
+  --lumi-navy: #0F2544;
+  --lumi-text: #0F172A;
+  --lumi-muted: #475569;
+  --lumi-font-size: 16px;
+  --lumi-line-height: 1.7;
   --lumi-radius: 1rem;
-  --lumi-btn-min-h: 48px;
+  --lumi-btn-min-h: 44px;
 }
 
 body {
-  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
   background-color: var(--lumi-bg);
   color: var(--lumi-text);
 }
 
-/* Typography Helpers */
 h1, h2, h3, h4, .font-heading {
-  font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-heading);
   letter-spacing: -0.02em;
 }
 
 .font-mono-badge {
-  font-family: var(--font-mono), ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 
-/* Adaptive Shell Wrapper */
 .lumi-shell {
   background-color: var(--lumi-bg);
   color: var(--lumi-text);
   font-size: var(--lumi-font-size);
   line-height: var(--lumi-line-height);
-  transition: background-color 220ms ease, color 220ms ease, font-size 180ms ease;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 .lumi-card {
@@ -133,8 +126,7 @@ h1, h2, h3, h4, .font-heading {
   box-shadow: var(--lumi-shadow-soft);
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 200ms ease,
-    background-color 220ms ease;
+    border-color 200ms ease;
 }
 
 .lumi-card-interactive {
@@ -150,11 +142,12 @@ h1, h2, h3, h4, .font-heading {
 .lumi-card-interactive:hover {
   transform: translateY(-2px);
   box-shadow: var(--lumi-shadow-hover);
+  border-color: rgba(30, 58, 95, 0.22);
 }
 
 .lumi-heading {
   color: var(--lumi-navy);
-  font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-heading);
   letter-spacing: -0.02em;
 }
 
@@ -167,42 +160,41 @@ h1, h2, h3, h4, .font-heading {
   border-color: var(--lumi-border);
 }
 
-/* Adaptive button height (48px in parent mode automatically!) */
 .lumi-btn {
   min-height: var(--lumi-btn-min-h);
-  border-radius: calc(var(--lumi-radius) - 0.2rem);
-  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  border-radius: calc(var(--lumi-radius) - 0.15rem);
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }
 
 .lumi-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
-/* Brand Knowledge Separation Badges */
+/* Knowledge Separation Badges: Cyan (Source) & Soft Purple (AI Enrichment) */
 .badge-source {
-  background-color: #EFF6FF;
-  color: #1D4ED8;
-  border: 1px solid #BFDBFE;
-  font-family: var(--font-mono), ui-monospace, monospace;
+  background-color: #ECFEFF;
+  color: #0E7490;
+  border: 1px solid #A5F3FC;
+  font-family: var(--font-mono);
 }
 
 .badge-enrichment {
-  background-color: #ECFDF5;
-  color: #047857;
-  border: 1px solid #A7F3D0;
-  font-family: var(--font-mono), ui-monospace, monospace;
+  background-color: #F3EEFF;
+  color: #6D28D9;
+  border: 1px solid #DDD6FE;
+  font-family: var(--font-mono);
 }
 
 [data-role="student"][data-theme="dark"] .badge-source {
-  background-color: rgba(29, 78, 216, 0.22);
-  color: #93C5FD;
-  border-color: rgba(147, 197, 253, 0.35);
+  background-color: rgba(8, 145, 178, 0.2);
+  color: #67E8F9;
+  border-color: rgba(103, 232, 249, 0.3);
 }
 
 [data-role="student"][data-theme="dark"] .badge-enrichment {
-  background-color: rgba(4, 120, 87, 0.25);
-  color: #6EE7B7;
-  border-color: rgba(110, 231, 183, 0.35);
+  background-color: rgba(124, 58, 237, 0.22);
+  color: #C4B5FD;
+  border-color: rgba(196, 181, 253, 0.3);
 }
 
 /* Smooth 3D Flashcard Flip */
@@ -211,7 +203,7 @@ h1, h2, h3, h4, .font-heading {
 }
 .transform-style-3d {
   transform-style: preserve-3d;
-  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .backface-hidden {
   backface-visibility: hidden;
@@ -221,19 +213,8 @@ h1, h2, h3, h4, .font-heading {
   transform: rotateY(180deg);
 }
 
-/* Smooth Tab & View Transitions */
+/* Subtle Tab Transitions */
 @keyframes lumiTabEnter {
-  0% {
-    opacity: 0;
-    transform: translateY(10px) scale(0.994);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes lumiSubTabEnter {
   0% {
     opacity: 0;
     transform: translateY(6px);
@@ -245,13 +226,11 @@ h1, h2, h3, h4, .font-heading {
 }
 
 .lumi-tab-panel {
-  animation: lumiTabEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, transform;
+  animation: lumiTabEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .lumi-subtab-panel {
-  animation: lumiSubTabEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, transform;
+  animation: lumiTabEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -261,7 +240,6 @@ h1, h2, h3, h4, .font-heading {
   }
 }
 
-/* Subtle Custom Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -270,9 +248,9 @@ h1, h2, h3, h4, .font-heading {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(13, 148, 136, 0.28);
+  background: rgba(30, 58, 95, 0.2);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(15, 118, 110, 0.5);
+  background: rgba(30, 58, 95, 0.38);
 }
