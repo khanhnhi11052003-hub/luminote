@@ -1143,7 +1143,7 @@ export default function LandingPage() {
       </section>
 
       {/* =====================================================================
-          4. FEATURE INTRODUCTION
+          4. FEATURE INTRODUCTION — ASYMMETRIC 4-CELL BENTO GRID
          ===================================================================== */}
       <section id="features" className="py-16 sm:py-20 px-4 sm:px-6 bg-white border-y border-slate-200/70">
         <div className="max-w-7xl mx-auto">
@@ -1156,43 +1156,206 @@ export default function LandingPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[
-              {
-                icon: <BookOpen className="h-5 w-5 text-[#1E3A5F]" />,
-                iconBg: "bg-[#EEF4FB]",
-                title: "Đề cương trích dẫn 2 cột",
-                desc: "Chuyển đổi mượt giữa Ghi chú Cornell, Sơ đồ tư duy và Tóm tắt 1 trang; bấm trích dẫn để đối chiếu đúng trang gốc.",
-              },
-              {
-                icon: <Layers className="h-5 w-5 text-[#0891B2]" />,
-                iconBg: "bg-[#ECFEFF]",
-                title: "Flashcard FSRS & Quiz Bloom",
-                desc: "Tự tính lịch ôn theo đường cong trí nhớ, kết hợp trắc nghiệm 4 mức tư duy kèm giải thích và mẹo ghi nhớ nhanh.",
-              },
-              {
-                icon: <Mic className="h-5 w-5 text-[#7C3AED]" />,
-                iconBg: "bg-[#F3EEFF]",
-                title: "Podcast 2 MC & Luyện nói",
-                desc: "Giọng đọc Neural 2 MC tiếng Việt tự nhiên và chế độ giảng lại bài (Feynman) giúp phát hiện lỗ hổng tư duy.",
-              },
-              {
-                icon: <Presentation className="h-5 w-5 text-[#1E3A5F]" />,
-                iconBg: "bg-[#EEF4FB]",
-                title: "Studio Slide & Đề thi",
-                desc: "Tạo slide thuyết trình kèm kịch bản nói, 5 câu hỏi phản biện Q&A và xuất thẳng ra PowerPoint (.pptx) hoặc Word (.docx).",
-              },
-            ].map((f, i) => (
-              <div key={i} className="lumi-card p-6 space-y-3.5">
-                <div className={`h-11 w-11 rounded-xl ${f.iconBg} flex items-center justify-center`}>
-                  {f.icon}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+            {/* BENTO CELL 1 — LARGE (7 COLS): ĐỀ CƯƠNG TRÍCH DẪN */}
+            <div className="group md:col-span-7 relative rounded-2xl bg-[#F8FAFD] hover:bg-white border border-slate-200/90 hover:border-[#1E3A5F]/35 p-6 sm:p-7 flex flex-col justify-between gap-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="h-11 w-11 rounded-xl bg-[#EEF4FB] border border-[#D8E4F2] flex items-center justify-center shrink-0">
+                    <BookOpen className="h-5 w-5 text-[#1E3A5F]" />
+                  </div>
+
+                  {/* Corner Mini UI Illustration: 2-Column Cornell + Source Pill */}
+                  <div
+                    aria-hidden="true"
+                    className="rounded-xl bg-white border border-slate-200/90 px-2.5 py-2 shadow-2xs transition-transform duration-200 group-hover:scale-[1.03] select-none"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 space-y-1 border-r border-slate-200 pr-1.5">
+                        <div className="h-1.5 w-full rounded-full bg-[#1E3A5F]/70" />
+                        <div className="h-1.5 w-3.5 rounded-full bg-slate-300" />
+                      </div>
+                      <div className="w-14 space-y-1">
+                        <div className="h-1.5 w-full rounded-full bg-slate-300" />
+                        <div className="h-1.5 w-10 rounded-full bg-slate-200" />
+                      </div>
+                      <span className="font-mono-badge text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Tr.14
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <h3 className="font-heading text-base font-bold text-[#0F2544]">
-                  {f.title}
-                </h3>
-                <p className="text-sm text-[#475569] leading-relaxed">{f.desc}</p>
+
+                <div className="space-y-1">
+                  <h3 className="font-heading text-lg sm:text-xl font-bold text-[#0F2544]">
+                    Đề cương trích dẫn
+                  </h3>
+                  <p className="text-xs font-medium text-[#94A3B8]">
+                    Tóm tắt 2 cột rõ ràng, bấm một chạm mở đúng trang sách gốc
+                  </p>
+                </div>
+
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  Chuyển đổi mượt giữa Ghi chú Cornell 2 cột, Sơ đồ tư duy và Tóm tắt 1 trang; mọi luận điểm đều gắn nhãn đối chiếu trực tiếp giúp chống ảo giác AI.
+                </p>
               </div>
-            ))}
+
+              <div className="pt-3 border-t border-slate-200/70 flex flex-wrap items-center gap-2 text-[11px] font-mono-badge text-[#475569]">
+                <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-200/80">
+                  Cornell 2 cột
+                </span>
+                <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-200/80">
+                  Sơ đồ tư duy
+                </span>
+                <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-200/80">
+                  Tóm tắt 1 trang
+                </span>
+              </div>
+            </div>
+
+            {/* BENTO CELL 2 — SMALL (5 COLS): FLASHCARD FSRS & QUIZ BLOOM */}
+            <div className="group md:col-span-5 relative rounded-2xl bg-[#F8FAFD] hover:bg-white border border-slate-200/90 hover:border-[#0891B2]/40 p-6 sm:p-7 flex flex-col justify-between gap-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="h-11 w-11 rounded-xl bg-[#ECFEFF] border border-[#A5F3FC] flex items-center justify-center shrink-0">
+                    <Layers className="h-5 w-5 text-[#0891B2]" />
+                  </div>
+
+                  {/* Corner Mini UI Illustration: Stacked Flashcard + FSRS Interval */}
+                  <div
+                    aria-hidden="true"
+                    className="relative rounded-xl bg-white border border-slate-200/90 px-2.5 py-1.5 shadow-2xs transition-transform duration-200 group-hover:scale-[1.03] select-none"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 rounded-full bg-[#0891B2]" />
+                      <span className="font-mono-badge text-[10px] font-bold text-[#0E7490]">
+                        FSRS • 4 ngày
+                      </span>
+                    </div>
+                    <div className="mt-1 h-1 w-full rounded-full bg-slate-100 overflow-hidden">
+                      <div className="h-full w-3/4 rounded-full bg-[#0891B2]" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <h3 className="font-heading text-lg font-bold text-[#0F2544]">
+                    Flashcard FSRS &amp; Quiz Bloom
+                  </h3>
+                  <p className="text-xs font-medium text-[#94A3B8]">
+                    Tự nhắc ôn đúng thời điểm vàng sắp quên
+                  </p>
+                </div>
+
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  Tính lịch lặp lại theo đường cong trí nhớ cá nhân, kết hợp trắc nghiệm 4 mức tư duy Bloom kèm giải thích và mẹo ghi nhớ nhanh.
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between text-[11px] font-mono-badge text-[#0E7490]">
+                <span>Lật thẻ 3D • 4 mức nhớ</span>
+                <span>Thang Bloom</span>
+              </div>
+            </div>
+
+            {/* BENTO CELL 3 — SMALL (5 COLS): PODCAST 2 MC & FEYNMAN */}
+            <div className="group md:col-span-5 relative rounded-2xl bg-[#F8FAFD] hover:bg-white border border-slate-200/90 hover:border-[#7C3AED]/40 p-6 sm:p-7 flex flex-col justify-between gap-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="h-11 w-11 rounded-xl bg-[#F3EEFF] border border-[#DDD6FE] flex items-center justify-center shrink-0">
+                    <Mic className="h-5 w-5 text-[#7C3AED]" />
+                  </div>
+
+                  {/* Corner Mini UI Illustration: Mini Audio Waveform Pill */}
+                  <div
+                    aria-hidden="true"
+                    className="rounded-xl bg-white border border-slate-200/90 px-2.5 py-2 shadow-2xs transition-transform duration-200 group-hover:scale-[1.03] select-none flex items-center gap-2"
+                  >
+                    <div className="flex items-end gap-0.5 h-3.5">
+                      <span className="w-0.5 h-1.5 rounded-full bg-[#7C3AED]" />
+                      <span className="w-0.5 h-3.5 rounded-full bg-[#7C3AED]" />
+                      <span className="w-0.5 h-2 rounded-full bg-[#7C3AED]/70" />
+                      <span className="w-0.5 h-3 rounded-full bg-[#7C3AED]" />
+                      <span className="w-0.5 h-1.5 rounded-full bg-[#7C3AED]/70" />
+                    </div>
+                    <span className="font-mono-badge text-[10px] font-bold text-[#6D28D9]">
+                      2 MC • Live
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <h3 className="font-heading text-lg font-bold text-[#0F2544]">
+                    Podcast 2 MC &amp; Feynman
+                  </h3>
+                  <p className="text-xs font-medium text-[#94A3B8]">
+                    Nghe thảo luận rảnh tay và tập giảng lại bài bằng giọng nói
+                  </p>
+                </div>
+
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  Giọng đọc Neural 2 MC Hoàng Nam &amp; Khánh Nhi đối thoại tự nhiên, đi kèm chế độ giảng lại bài (Feynman) giúp phát hiện ngay lỗ hổng tư duy.
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between text-[11px] font-mono-badge text-[#6D28D9]">
+                <span>Gemini Multi-Speaker</span>
+                <span>Phản biện Socratic</span>
+              </div>
+            </div>
+
+            {/* BENTO CELL 4 — LARGE (7 COLS): STUDIO SLIDE .PPTX */}
+            <div className="group md:col-span-7 relative rounded-2xl bg-[#F8FAFD] hover:bg-white border border-slate-200/90 hover:border-[#1E3A5F]/35 p-6 sm:p-7 flex flex-col justify-between gap-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="h-11 w-11 rounded-xl bg-[#EEF4FB] border border-[#D8E4F2] flex items-center justify-center shrink-0">
+                    <Presentation className="h-5 w-5 text-[#1E3A5F]" />
+                  </div>
+
+                  {/* Corner Mini UI Illustration: 16:9 Slide Canvas + .PPTX Badge */}
+                  <div
+                    aria-hidden="true"
+                    className="rounded-xl bg-white border border-slate-200/90 px-2.5 py-2 shadow-2xs transition-transform duration-200 group-hover:scale-[1.03] select-none flex items-center gap-2"
+                  >
+                    <div className="w-10 h-6 rounded border border-slate-200 bg-[#F4F7FB] p-1 flex flex-col justify-between">
+                      <div className="h-1 w-6 rounded-full bg-[#0F2544]" />
+                      <div className="flex items-center gap-1">
+                        <div className="h-1.5 w-4 rounded-xs bg-[#0891B2]/50" />
+                        <div className="h-1.5 w-3 rounded-xs bg-slate-300" />
+                      </div>
+                    </div>
+                    <span className="font-mono-badge text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#0F2544] text-white">
+                      .PPTX
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <h3 className="font-heading text-lg sm:text-xl font-bold text-[#0F2544]">
+                    Studio Slide .pptx
+                  </h3>
+                  <p className="text-xs font-medium text-[#94A3B8]">
+                    Xuất file thuyết trình kèm kịch bản nói chỉ với một cú nhấp
+                  </p>
+                </div>
+
+                <p className="text-sm text-[#475569] leading-relaxed">
+                  Tự động thiết kế bố cục slide thuyết trình, soạn sẵn lời dẫn diễn giả (Speaker Notes), dự đoán 5 câu hỏi phản biện Q&amp;A và xuất thẳng ra PowerPoint (.pptx) hoặc đề thi Word (.docx).
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-slate-200/70 flex flex-wrap items-center gap-2 text-[11px] font-mono-badge text-[#475569]">
+                <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-200/80">
+                  Bố cục 16:9 chuẩn
+                </span>
+                <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-200/80">
+                  Kịch bản thuyết trình
+                </span>
+                <span className="px-2.5 py-0.5 rounded-md bg-white border border-slate-200/80">
+                  5 câu hỏi Q&amp;A dự phòng
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
