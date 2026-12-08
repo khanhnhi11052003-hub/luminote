@@ -314,7 +314,7 @@ export default function LandingPage() {
             </span>
           </a>
 
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-heading font-semibold text-[#475569]">
+          <nav className="hidden lg:flex items-center gap-6 text-sm font-heading font-semibold text-[#475569]">
             <a href="#roles" className="whitespace-nowrap hover:text-[#0F2544] transition">
               Vai trò
             </a>
@@ -326,6 +326,9 @@ export default function LandingPage() {
             </a>
             <a href="#testimonials" className="whitespace-nowrap hover:text-[#0F2544] transition">
               Đánh giá
+            </a>
+            <a href="#pricing" className="whitespace-nowrap hover:text-[#0F2544] transition">
+              Bảng giá
             </a>
             <a href="#faq" className="whitespace-nowrap hover:text-[#0F2544] transition">
               FAQ
@@ -1586,49 +1589,231 @@ export default function LandingPage() {
       </section>
 
       {/* =====================================================================
-          7. FAQ SECTION
+          7. FLEXIBLE PRICING SECTION
          ===================================================================== */}
-      <section id="faq" className="py-16 sm:py-20 px-4 sm:px-6 max-w-4xl mx-auto w-full">
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2.5">
+      <section id="pricing" className="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full">
+        <div className="text-center max-w-2xl mx-auto mb-12 space-y-2.5">
           <span className="font-mono-badge text-xs font-semibold uppercase tracking-wider text-[#0891B2]">
-            Câu hỏi thường gặp
+            Bảng giá linh hoạt
           </span>
           <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#0F2544]">
-            Giải đáp nhanh về LumiNote
+            Chi phí hợp lý cho từng nhu cầu học &amp; dạy
           </h2>
+          <p className="text-sm sm:text-base text-[#475569]">
+            Bắt đầu trải nghiệm miễn phí ngay hôm nay, nâng cấp linh hoạt khi bạn cần mở khóa toàn bộ sức mạnh AI.
+          </p>
         </div>
 
-        <div className="space-y-3">
-          {FAQS.map((item, idx) => {
-            const isOpen = openFaq === idx;
-            return (
-              <div key={idx} className="lumi-card overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  aria-expanded={isOpen}
-                  className="w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 font-heading text-sm sm:text-base font-bold text-[#0F2544] hover:bg-[#F8FAFD] transition"
-                >
-                  <span>{item.q}</span>
-                  <ChevronDown
-                    className={`h-4 w-4 text-[#64748B] shrink-0 transition-transform duration-200 ${
-                      isOpen ? "rotate-180 text-[#0F2544]" : ""
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="px-6 pb-5 text-sm text-[#475569] leading-relaxed border-t border-slate-100 pt-3.5 lumi-subtab-panel">
-                    {item.a}
-                  </div>
-                )}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          {/* TIER 1: GÓI KHỞI ĐẦU */}
+          <div className="rounded-2xl bg-white border border-slate-200/90 p-7 flex flex-col justify-between gap-6 shadow-xs hover:border-slate-300 transition">
+            <div className="space-y-5">
+              <div className="space-y-2">
+                <span className="inline-block font-mono-badge text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F4F7FB] text-[#475569] border border-slate-200">
+                  Trải nghiệm cơ bản
+                </span>
+                <h3 className="font-heading text-xl font-bold text-[#0F2544]">
+                  Gói Khởi đầu
+                </h3>
+                <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
+                  Dành cho trải nghiệm cơ bản, làm quen với phương pháp học chủ động có trích dẫn nguồn.
+                </p>
               </div>
-            );
-          })}
+
+              <div className="pt-2 border-t border-slate-100 flex items-baseline gap-1.5">
+                <span className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0F2544]">
+                  0đ
+                </span>
+                <span className="text-xs font-medium text-[#64748B]">/ tháng</span>
+              </div>
+
+              <ul className="space-y-3 text-xs sm:text-sm text-[#334155]">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#1E3A5F] mt-0.5 shrink-0" />
+                  <span>Giới hạn <strong>3 tài liệu / tháng</strong> (PDF, Word, YouTube)</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#1E3A5F] mt-0.5 shrink-0" />
+                  <span>Đề cương Cornell 2 cột kèm trích dẫn trang gốc RAG</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#1E3A5F] mt-0.5 shrink-0" />
+                  <span>Tạo bộ Flashcard &amp; câu hỏi trắc nghiệm cơ bản</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#1E3A5F] mt-0.5 shrink-0" />
+                  <span>Miễn phí liên kết cổng Phụ huynh đồng hành có phân quyền</span>
+                </li>
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => goToWorkspace("student")}
+              className="w-full py-3 px-4 rounded-xl border border-slate-300 hover:border-[#0F2544] bg-white hover:bg-[#F8FAFD] text-[#0F2544] font-heading text-sm font-bold transition inline-flex items-center justify-center gap-2"
+            >
+              <span>Bắt đầu miễn phí</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* TIER 2: GÓI SINH VIÊN PRO (HIGHLIGHTED) */}
+          <div className="relative rounded-2xl bg-white border-2 border-[#0F2544] ring-4 ring-[#0F2544]/6 p-7 flex flex-col justify-between gap-6 shadow-md lg:-translate-y-1.5 transition">
+            <div className="absolute -top-3.5 left-6 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0F2544] text-white font-heading text-[11px] font-bold shadow-xs">
+              <Sparkles className="h-3 w-3 text-[#22D3EE]" />
+              <span>Được chọn nhiều nhất</span>
+            </div>
+
+            <div className="space-y-5 pt-1">
+              <div className="space-y-2">
+                <span className="inline-block font-mono-badge text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#ECFEFF] text-[#0E7490] border border-[#A5F3FC]">
+                  Ôn thi toàn diện
+                </span>
+                <h3 className="font-heading text-xl font-bold text-[#0F2544]">
+                  Gói Sinh viên Pro
+                </h3>
+                <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
+                  Mở khóa không giới hạn bộ công cụ ghi nhớ dài hạn, nghe giảng rảnh tay và phản biện giọng nói.
+                </p>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex items-baseline gap-1.5">
+                <span className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0F2544]">
+                  49.000đ
+                </span>
+                <span className="text-xs font-medium text-[#64748B]">/ tháng</span>
+              </div>
+
+              <ul className="space-y-3 text-xs sm:text-sm text-[#1E293B]">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#0891B2] mt-0.5 shrink-0" />
+                  <span><strong>Không giới hạn</strong> số tài liệu tải lên &amp; OCR ảnh chụp vở viết</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#0891B2] mt-0.5 shrink-0" />
+                  <span><strong>Không giới hạn Flashcard FSRS</strong> &amp; Đấu trường Quiz Bloom</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#0891B2] mt-0.5 shrink-0" />
+                  <span>Nghe không giới hạn <strong>Podcast 2 MC</strong> (Hoàng Nam &amp; Khánh Nhi)</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#0891B2] mt-0.5 shrink-0" />
+                  <span><strong>Luyện nói Feynman</strong> với gia sư Socratic &amp; lộ trình Cram Mode</span>
+                </li>
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => goToWorkspace("student")}
+              className="w-full py-3 px-4 rounded-xl bg-[#0F2544] hover:bg-[#1E3A5F] text-white font-heading text-sm font-bold shadow-xs transition inline-flex items-center justify-center gap-2"
+            >
+              <span>Nâng cấp Sinh viên Pro</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* TIER 3: GÓI GIẢNG VIÊN */}
+          <div className="rounded-2xl bg-white border border-slate-200/90 p-7 flex flex-col justify-between gap-6 shadow-xs hover:border-[#7C3AED]/40 transition">
+            <div className="space-y-5">
+              <div className="space-y-2">
+                <span className="inline-block font-mono-badge text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F3EEFF] text-[#6D28D9] border border-[#DDD6FE]">
+                  Giảng dạy &amp; Soạn đề
+                </span>
+                <h3 className="font-heading text-xl font-bold text-[#0F2544]">
+                  Gói Giảng viên
+                </h3>
+                <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed">
+                  Tự động hóa soạn giảng Zero-Prompt, xuất học liệu chuẩn định dạng và đo lường năng lực lớp học.
+                </p>
+              </div>
+
+              <div className="pt-2 border-t border-slate-100 flex items-baseline gap-1.5">
+                <span className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0F2544]">
+                  99.000đ
+                </span>
+                <span className="text-xs font-medium text-[#64748B]">/ tháng</span>
+              </div>
+
+              <ul className="space-y-3 text-xs sm:text-sm text-[#334155]">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#7C3AED] mt-0.5 shrink-0" />
+                  <span>Bao gồm toàn bộ tính năng của Gói Sinh viên Pro</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#7C3AED] mt-0.5 shrink-0" />
+                  <span>Mở khóa <strong>Studio Slide .pptx</strong> kèm kịch bản diễn giả &amp; Q&amp;A</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#7C3AED] mt-0.5 shrink-0" />
+                  <span>Tạo <strong>ma trận đề thi Bloom</strong> &amp; xuất thẳng file Word (.docx)</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-4 w-4 text-[#7C3AED] mt-0.5 shrink-0" />
+                  <span><strong>Bản đồ lỗ hổng lớp học</strong> &amp; vấn đáp xác thực hiểu bài 2 phút</span>
+                </li>
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => goToWorkspace("lecturer")}
+              className="w-full py-3 px-4 rounded-xl border border-[#D8E4F2] bg-[#EEF4FB] hover:bg-[#0F2544] text-[#0F2544] hover:text-white hover:border-[#0F2544] font-heading text-sm font-bold transition inline-flex items-center justify-center gap-2"
+            >
+              <span>Chọn Gói Giảng viên</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </section>
 
       {/* =====================================================================
-          8. PROFESSIONAL FOOTER
+          8. FAQ SECTION
+         ===================================================================== */}
+      <section id="faq" className="py-16 sm:py-20 px-4 sm:px-6 bg-white border-t border-slate-200/70 w-full">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-10 space-y-2.5">
+            <span className="font-mono-badge text-xs font-semibold uppercase tracking-wider text-[#0891B2]">
+              Câu hỏi thường gặp
+            </span>
+            <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#0F2544]">
+              Giải đáp nhanh về LumiNote
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={idx} className="lumi-card overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 font-heading text-sm sm:text-base font-bold text-[#0F2544] hover:bg-[#F8FAFD] transition"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 text-[#64748B] shrink-0 transition-transform duration-200 ${
+                        isOpen ? "rotate-180 text-[#0F2544]" : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-6 pb-5 text-sm text-[#475569] leading-relaxed border-t border-slate-100 pt-3.5 lumi-subtab-panel">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          9. PROFESSIONAL FOOTER
          ===================================================================== */}
       <footer className="mt-auto bg-[#0F2544] text-slate-300 py-12 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-white/10">
@@ -1687,6 +1872,7 @@ export default function LandingPage() {
             </div>
             <ul className="space-y-2">
               <li><a href="#workflow" className="hover:text-white transition">Kiến trúc chống ảo giác RAG</a></li>
+              <li><a href="#pricing" className="hover:text-white transition">Bảng giá linh hoạt</a></li>
               <li><a href="#faq" className="hover:text-white transition">Quyền riêng tư theo độ tuổi</a></li>
               <li><a href="#faq" className="hover:text-white transition">Câu hỏi thường gặp</a></li>
             </ul>
