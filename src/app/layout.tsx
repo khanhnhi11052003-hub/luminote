@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { ToastProvider } from "@/components/ui/Toast";
 
 export const metadata: Metadata = {
-  title: "LumiNote — Thắp sáng tri thức | Tải 1 lần, sáng tỏ mọi kiến thức",
+  title: "LumiNote — Thắp sáng tri thức | Nền tảng học tập thông minh tích hợp AI",
   description:
-    "Hệ sinh thái học tập thông minh LumiNote: Biên soạn đề cương trích dẫn, Flashcard FSRS, Quiz Bloom, Studio Slide và Gia sư Socratic Lumi.",
+    "Hệ sinh thái giáo dục thông minh LumiNote kết nối Sinh viên – Giảng viên – Phụ huynh: chuyển đổi tài liệu thành Đề cương trích dẫn, Flashcard FSRS, Quiz Bloom, Mindmap, Podcast & Slide.",
 };
 
 export default function RootLayout({
@@ -23,11 +24,11 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Lexend:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body className="antialiased selection:bg-teal-200/70 selection:text-[#0F172A]">
-        {children}
+      <body className="antialiased selection:bg-[#F4F0FF] selection:text-[#6C55C7]">
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

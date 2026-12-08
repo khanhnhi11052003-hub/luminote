@@ -129,8 +129,8 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
                   isParent ? "text-base" : "text-xs sm:text-sm"
                 } ${
                   active
-                    ? "bg-[#0D9488] text-white shadow-sm"
-                    : "lumi-muted hover:text-[#0D9488]"
+                    ? "bg-[#6C55C7] text-white shadow-xs"
+                    : "lumi-muted hover:text-[#6C55C7]"
                 }`}
               >
                 {f.icon}
@@ -159,13 +159,13 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
           <button
             type="button"
             onClick={() => setShowSourcePane((v) => !v)}
-            className="lumi-btn lumi-card inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-heading font-semibold hover:border-[#0D9488]"
+            className="lumi-btn lumi-card inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-heading font-semibold hover:border-[#6C55C7]"
             title="Ẩn/Hiện trình xem tài liệu gốc"
           >
             {showSourcePane ? (
-              <PanelLeftClose className="h-4 w-4 text-[#0D9488]" />
+              <PanelLeftClose className="h-4 w-4 text-[#6C55C7]" />
             ) : (
-              <PanelLeftOpen className="h-4 w-4 text-[#0D9488]" />
+              <PanelLeftOpen className="h-4 w-4 text-[#6C55C7]" />
             )}
             <span className="hidden sm:inline">
               {showSourcePane ? "Ẩn tài liệu gốc" : "Mở tài liệu gốc"}
@@ -187,12 +187,12 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
               }}
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <FileText className="h-4 w-4 text-[#1D4ED8] shrink-0" />
+                <FileText className="h-4 w-4 text-[#6C55C7] shrink-0" />
                 <span className="font-heading text-xs sm:text-sm font-bold lumi-heading truncate">
                   Tài liệu gốc: {notebook.sourceName}
                 </span>
               </div>
-              <span className="font-mono-badge text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#EFF6FF] text-[#1D4ED8] shrink-0">
+              <span className="font-mono-badge text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#F4F0FF] text-[#6C55C7] shrink-0">
                 {sourceChunks.length} phần
               </span>
             </div>
@@ -208,7 +208,7 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
                     }}
                     className={`rounded-2xl p-4 sm:p-5 border transition-all duration-300 ${
                       isHighlighted
-                        ? "border-[#1D4ED8] bg-[#EFF6FF]/90 ring-2 ring-[#1D4ED8]/25 shadow-sm"
+                        ? "border-[#299B72] bg-[#EAF7F2]/90 ring-2 ring-[#299B72]/25 shadow-sm"
                         : "lumi-surface-muted border"
                     }`}
                   >
@@ -217,14 +217,14 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
                         {chunk.label}
                       </span>
                       {isHighlighted && (
-                        <span className="font-mono-badge text-[10px] font-bold text-[#1D4ED8]">
+                        <span className="font-mono-badge text-[10px] font-bold text-[#299B72]">
                           Đang đối chiếu
                         </span>
                       )}
                     </div>
                     <p
                       className={`text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
-                        isHighlighted ? "text-[#1E3A5F] font-medium" : ""
+                        isHighlighted ? "text-[#25233A] font-medium" : ""
                       }`}
                     >
                       {chunk.content}
@@ -247,10 +247,10 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
             className="lumi-card p-6 sm:p-7 space-y-2"
             style={{
               borderLeftWidth: "3px",
-              borderLeftColor: "#0D9488",
+              borderLeftColor: "#6C55C7",
             }}
           >
-            <div className="flex items-center gap-2 text-[#0D9488] font-heading text-xs font-bold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-[#6C55C7] font-heading text-xs font-bold uppercase tracking-wider">
               <BookOpen className="h-4 w-4" />
               Tóm tắt cốt lõi
             </div>
@@ -319,7 +319,7 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
                             <ul className="space-y-2 pt-1 text-sm">
                               {sec.keyPoints.map((kp, idx) => (
                                 <li key={idx} className="flex items-start gap-2.5">
-                                  <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#0D9488] shrink-0" />
+                                  <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#6C55C7] shrink-0" />
                                   <span>{kp}</span>
                                 </li>
                               ))}
@@ -337,10 +337,10 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
             {format === "mindmap" && (
               <div className="lumi-card p-6 sm:p-8 space-y-5">
                 <div className="flex flex-col items-center">
-                  <div className="px-6 py-3.5 rounded-2xl bg-[#1E3A5F] text-white font-heading font-bold text-center shadow-sm border-b-4 border-[#F59E0B]">
+                  <div className="px-6 py-3.5 rounded-2xl bg-[#6C55C7] text-white font-heading font-bold text-center shadow-xs">
                     {notebook.title}
                   </div>
-                  <div className="h-7 w-0.5 bg-[#0D9488]/40" />
+                  <div className="h-7 w-0.5 bg-[#6C55C7]/35" />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
                     {visibleSections.map((sec) => {
                       const isEnrichment = sec.sourceType === "enrichment";
@@ -425,7 +425,7 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
                         <ul className="space-y-1.5 text-xs">
                           {sec.keyPoints.map((kp, i) => (
                             <li key={i} className="flex items-start gap-2">
-                              <span className="text-[#0D9488] font-bold">•</span>
+                              <span className="text-[#6C55C7] font-bold">•</span>
                               <span>{kp}</span>
                             </li>
                           ))}

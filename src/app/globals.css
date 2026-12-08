@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --font-heading: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Be Vietnam Pro", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -13,43 +13,59 @@
 }
 
 /* ==========================================================================
-   LUMINOTE EDTECH SAAS DESIGN SYSTEM
-   - Background: Clean White (#FFFFFF) & Soft Blue (#F4F7FB)
-   - Primary: Navy Blue (#0F2544 / #1E3A5F)
-   - Supporting Accents: Soft Purple (#7C3AED / #F3EEFF) & Cyan (#0891B2 / #ECFEFF)
+   LUMINOTE EDTECH DESIGN SYSTEM (PHASE 2 STANDARD)
+   - Primary Purple: #6C55C7 (Hover #5B44B2, Active #4C379E)
+   - Lavender Surface: #F4F0FF
+   - Pure White: #FFFFFF
+   - Primary Text: #25233A
+   - Success: #299B72 | Warning: #E6A23C | Error: #DC4C64
    ========================================================================== */
 
 :root {
-  --lumi-bg: #F4F7FB;
+  --lumi-bg: #F8F7FC;
+  --lumi-lavender: #F4F0FF;
   --lumi-card: #FFFFFF;
-  --lumi-card-muted: #F8FAFD;
-  --lumi-border: #E2E8F0;
-  --lumi-navy: #0F2544;
-  --lumi-primary: #1E3A5F;
-  --lumi-primary-hover: #0F2544;
-  --lumi-purple: #7C3AED;
-  --lumi-purple-soft: #F3EEFF;
-  --lumi-cyan: #0891B2;
-  --lumi-cyan-soft: #ECFEFF;
-  --lumi-text: #1E293B;
-  --lumi-muted: #64748B;
+  --lumi-card-muted: #F6F4FC;
+  --lumi-border: #E6E2F2;
+  --lumi-border-strong: #D2C9F0;
+
+  --lumi-primary: #6C55C7;
+  --lumi-primary-hover: #5B44B2;
+  --lumi-primary-active: #4C379E;
+  --lumi-primary-soft: #F4F0FF;
+
+  --lumi-navy: #25233A;
+  --lumi-text: #25233A;
+  --lumi-text-secondary: #585472;
+  --lumi-muted: #7C7896;
+
+  --lumi-success: #299B72;
+  --lumi-success-soft: #EAF7F2;
+  --lumi-success-border: #B8E6D4;
+
+  --lumi-warning: #E6A23C;
+  --lumi-warning-soft: #FDF6EC;
+  --lumi-warning-border: #F5DAB1;
+
+  --lumi-danger: #DC4C64;
+  --lumi-danger-soft: #FDF0F2;
+  --lumi-danger-border: #F6C5CE;
 
   --lumi-font-size: 15px;
   --lumi-line-height: 1.65;
   --lumi-radius: 0.875rem;
   --lumi-btn-min-h: 40px;
-  --lumi-shadow-soft: 0 1px 2px rgba(15, 37, 68, 0.04), 0 8px 24px -12px rgba(15, 37, 68, 0.08);
-  --lumi-shadow-hover: 0 4px 12px rgba(15, 37, 68, 0.06), 0 14px 28px -12px rgba(15, 37, 68, 0.12);
+  --lumi-shadow-soft: 0 1px 2px rgba(37, 35, 58, 0.04), 0 8px 24px -12px rgba(108, 85, 199, 0.1);
+  --lumi-shadow-hover: 0 4px 14px rgba(37, 35, 58, 0.06), 0 14px 28px -12px rgba(108, 85, 199, 0.16);
 }
 
 [data-role="student"] {
-  --lumi-bg: #F4F7FB;
+  --lumi-bg: #F8F7FC;
   --lumi-card: #FFFFFF;
-  --lumi-card-muted: #F8FAFD;
-  --lumi-border: #E2E8F0;
-  --lumi-navy: #0F2544;
-  --lumi-text: #1E293B;
-  --lumi-muted: #64748B;
+  --lumi-card-muted: #F6F4FC;
+  --lumi-border: #E6E2F2;
+  --lumi-text: #25233A;
+  --lumi-muted: #6E6A89;
   --lumi-font-size: 15px;
   --lumi-line-height: 1.65;
   --lumi-radius: 0.875rem;
@@ -57,66 +73,126 @@
 }
 
 [data-role="student"][data-theme="dark"] {
-  --lumi-bg: #0B1220;
-  --lumi-card: #111B2E;
-  --lumi-card-muted: #162238;
-  --lumi-border: rgba(148, 163, 184, 0.16);
-  --lumi-navy: #F8FAFC;
-  --lumi-text: #E2E8F0;
-  --lumi-muted: #94A3B8;
-  --lumi-shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.3), 0 10px 26px -12px rgba(0, 0, 0, 0.5);
-  --lumi-shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --lumi-bg: #131120;
+  --lumi-lavender: #221D3A;
+  --lumi-card: #1B182C;
+  --lumi-card-muted: #231F38;
+  --lumi-border: rgba(210, 201, 240, 0.15);
+  --lumi-border-strong: rgba(210, 201, 240, 0.28);
+  --lumi-navy: #F7F5FF;
+  --lumi-text: #F2EFFB;
+  --lumi-text-secondary: #C5C0DC;
+  --lumi-muted: #9E98BA;
+  --lumi-primary-soft: rgba(108, 85, 199, 0.22);
+  --lumi-shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 26px -12px rgba(0, 0, 0, 0.55);
+  --lumi-shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.5);
 }
 
 [data-role="lecturer"] {
-  --lumi-bg: #F4F7FB;
+  --lumi-bg: #F8F7FC;
   --lumi-card: #FFFFFF;
-  --lumi-card-muted: #F8FAFD;
-  --lumi-border: #DCE4F0;
-  --lumi-navy: #0F2544;
-  --lumi-text: #0F172A;
-  --lumi-muted: #475569;
+  --lumi-card-muted: #F5F3FB;
+  --lumi-border: #E4E0F0;
+  --lumi-text: #25233A;
+  --lumi-muted: #64607E;
   --lumi-font-size: 14.5px;
   --lumi-line-height: 1.6;
-  --lumi-radius: 0.75rem;
+  --lumi-radius: 0.875rem;
   --lumi-btn-min-h: 38px;
 }
 
 [data-role="parent"] {
-  --lumi-bg: #F6F9FD;
+  --lumi-bg: #F9F8FD;
   --lumi-card: #FFFFFF;
-  --lumi-card-muted: #F0F5FC;
-  --lumi-border: #D8E2F0;
-  --lumi-navy: #0F2544;
-  --lumi-text: #0F172A;
-  --lumi-muted: #475569;
-  --lumi-font-size: 16px;
+  --lumi-card-muted: #F4F0FF;
+  --lumi-border: #E5E0F4;
+  --lumi-text: #25233A;
+  --lumi-muted: #5F5B7A;
+  --lumi-font-size: 15.5px;
   --lumi-line-height: 1.7;
   --lumi-radius: 1rem;
-  --lumi-btn-min-h: 44px;
+  --lumi-btn-min-h: 42px;
 }
 
 body {
   font-family: var(--font-body);
   background-color: var(--lumi-bg);
   color: var(--lumi-text);
+  -webkit-font-smoothing: antialiased;
 }
 
+/* ==========================================================================
+   6-TIER TYPOGRAPHY HIERARCHY
+   1. Tiêu đề (Title)
+   2. Tiêu đề phụ (Subtitle)
+   3. Nội dung (Body)
+   4. Mô tả (Description)
+   5. Nhãn (Label)
+   6. Thông tin phụ (Caption / Meta)
+   ========================================================================== */
 h1, h2, h3, h4, .font-heading {
   font-family: var(--font-heading);
   letter-spacing: -0.02em;
+}
+
+.lumi-type-title {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  color: var(--lumi-text);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.lumi-type-subtitle {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--lumi-text);
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.lumi-type-body {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--lumi-text);
+  line-height: 1.65;
+}
+
+.lumi-type-desc {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--lumi-text-secondary);
+  line-height: 1.6;
+}
+
+.lumi-type-label {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--lumi-text);
+  letter-spacing: 0.01em;
+}
+
+.lumi-type-caption {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: var(--lumi-muted);
+  line-height: 1.45;
 }
 
 .font-mono-badge {
   font-family: var(--font-mono);
 }
 
+/* ==========================================================================
+   SURFACES, CARDS & INTERACTIVE STATES
+   ========================================================================== */
 .lumi-shell {
   background-color: var(--lumi-bg);
   color: var(--lumi-text);
   font-size: var(--lumi-font-size);
   line-height: var(--lumi-line-height);
-  transition: background-color 200ms ease, color 200ms ease;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 .lumi-card {
@@ -124,9 +200,9 @@ h1, h2, h3, h4, .font-heading {
   border: 1px solid var(--lumi-border);
   border-radius: var(--lumi-radius);
   box-shadow: var(--lumi-shadow-soft);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 200ms ease;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
 }
 
 .lumi-card-interactive {
@@ -134,15 +210,15 @@ h1, h2, h3, h4, .font-heading {
   border: 1px solid var(--lumi-border);
   border-radius: var(--lumi-radius);
   box-shadow: var(--lumi-shadow-soft);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 200ms ease;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
 }
 
 .lumi-card-interactive:hover {
   transform: translateY(-2px);
   box-shadow: var(--lumi-shadow-hover);
-  border-color: rgba(30, 58, 95, 0.22);
+  border-color: rgba(108, 85, 199, 0.35);
 }
 
 .lumi-heading {
@@ -163,38 +239,47 @@ h1, h2, h3, h4, .font-heading {
 .lumi-btn {
   min-height: var(--lumi-btn-min-h);
   border-radius: calc(var(--lumi-radius) - 0.15rem);
-  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
 }
 
 .lumi-btn:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
-/* Knowledge Separation Badges: Cyan (Source) & Soft Purple (AI Enrichment) */
+.lumi-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.lumi-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Knowledge Separation Badges: Success Green (Source) & Lavender Purple (Enrichment) */
 .badge-source {
-  background-color: #ECFEFF;
-  color: #0E7490;
-  border: 1px solid #A5F3FC;
+  background-color: var(--lumi-success-soft);
+  color: #1F7A58;
+  border: 1px solid var(--lumi-success-border);
   font-family: var(--font-mono);
 }
 
 .badge-enrichment {
-  background-color: #F3EEFF;
-  color: #6D28D9;
-  border: 1px solid #DDD6FE;
+  background-color: var(--lumi-lavender);
+  color: #5B44B2;
+  border: 1px solid #DDD4FA;
   font-family: var(--font-mono);
 }
 
 [data-role="student"][data-theme="dark"] .badge-source {
-  background-color: rgba(8, 145, 178, 0.2);
-  color: #67E8F9;
-  border-color: rgba(103, 232, 249, 0.3);
+  background-color: rgba(41, 155, 114, 0.2);
+  color: #7CE3BE;
+  border-color: rgba(41, 155, 114, 0.38);
 }
 
 [data-role="student"][data-theme="dark"] .badge-enrichment {
-  background-color: rgba(124, 58, 237, 0.22);
-  color: #C4B5FD;
-  border-color: rgba(196, 181, 253, 0.3);
+  background-color: rgba(108, 85, 199, 0.25);
+  color: #D2C9F0;
+  border-color: rgba(108, 85, 199, 0.42);
 }
 
 /* Smooth 3D Flashcard Flip */
@@ -213,11 +298,11 @@ h1, h2, h3, h4, .font-heading {
   transform: rotateY(180deg);
 }
 
-/* Subtle Tab Transitions */
+/* Subtle Animations & Skeleton Pulse */
 @keyframes lumiTabEnter {
   0% {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(5px);
   }
   100% {
     opacity: 1;
@@ -226,11 +311,11 @@ h1, h2, h3, h4, .font-heading {
 }
 
 .lumi-tab-panel {
-  animation: lumiTabEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: lumiTabEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .lumi-subtab-panel {
-  animation: lumiTabEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: lumiTabEnter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -248,9 +333,9 @@ h1, h2, h3, h4, .font-heading {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(30, 58, 95, 0.2);
+  background: rgba(108, 85, 199, 0.22);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(30, 58, 95, 0.38);
+  background: rgba(108, 85, 199, 0.42);
 }

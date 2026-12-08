@@ -112,20 +112,20 @@ export function UploadModal({
     /\.(png|jpe?g|webp)$/i.test(f.name) || f.type.startsWith("image/");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E3A5F]/55 backdrop-blur-sm p-4">
-      <div className="w-full max-w-2xl rounded-2xl bg-white text-[#1E293B] shadow-2xl border border-[#E2E8F0] overflow-hidden max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#25233A]/50 backdrop-blur-xs p-4">
+      <div className="w-full max-w-2xl rounded-2xl bg-white text-[#25233A] shadow-2xl border border-[#E6E2F2] overflow-hidden max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E2E8F0] bg-gradient-to-r from-[#ECFDF5]/80 to-[#FFFDF9] shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E6E2F2] bg-[#FAF9FE] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#0D9488] text-white flex items-center justify-center shadow-sm">
-              <Lightbulb className="h-5 w-5 text-[#F59E0B] fill-[#F59E0B]/30" />
+            <div className="h-10 w-10 rounded-xl bg-[#F4F0FF] text-[#6C55C7] border border-[#DDD4FA] flex items-center justify-center shadow-2xs">
+              <Lightbulb className="h-5 w-5 text-[#6C55C7]" />
             </div>
             <div>
-              <h2 className="font-heading text-base font-extrabold text-[#1E3A5F]">
-                Tải nhiều tài liệu &amp; hình ảnh — Không giới hạn chữ
+              <h2 className="font-heading text-base font-extrabold text-[#25233A]">
+                Tải tài liệu học tập — Phân tích AI chuẩn trích dẫn
               </h2>
-              <p className="text-xs text-[#64748B]">
-                Chọn cùng lúc nhiều PDF, Word, Ảnh chụp vở viết, Link YouTube hoặc Văn bản dài
+              <p className="text-xs text-[#6E6A89]">
+                Hỗ trợ PDF, Word, Ảnh chụp vở viết, Link YouTube hoặc Văn bản dài
               </p>
             </div>
           </div>
@@ -146,11 +146,11 @@ export function UploadModal({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Tên bộ học liệu chung (tuỳ chọn — vd: Ôn thi Quản trị Chuỗi cung ứng)"
-            className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20"
+            className="w-full rounded-xl border border-[#E6E2F2] px-3.5 py-2.5 text-sm focus:border-[#6C55C7] focus:outline-none focus:ring-2 focus:ring-[#6C55C7]/20"
           />
 
           {/* 3-Tab Source Selector */}
-          <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F1F5F9] rounded-xl">
+          <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#F4F0FF] rounded-xl border border-[#E6E2F2]">
             <button
               type="button"
               onClick={() => {
@@ -159,8 +159,8 @@ export function UploadModal({
               }}
               className={`flex items-center justify-center gap-1.5 py-2.5 text-xs sm:text-sm font-heading font-semibold rounded-lg transition ${
                 mode === "file"
-                  ? "bg-white text-[#0F766E] shadow-xs"
-                  : "text-[#64748B] hover:text-[#1E3A5F]"
+                  ? "bg-white text-[#6C55C7] shadow-xs"
+                  : "text-[#6E6A89] hover:text-[#25233A]"
               }`}
             >
               <Upload className="h-4 w-4 shrink-0" />
@@ -175,8 +175,8 @@ export function UploadModal({
               }}
               className={`flex items-center justify-center gap-1.5 py-2.5 text-xs sm:text-sm font-heading font-semibold rounded-lg transition ${
                 mode === "youtube"
-                  ? "bg-white text-[#0F766E] shadow-xs"
-                  : "text-[#64748B] hover:text-[#1E3A5F]"
+                  ? "bg-white text-[#6C55C7] shadow-xs"
+                  : "text-[#6E6A89] hover:text-[#25233A]"
               }`}
             >
               <Youtube className="h-4 w-4 shrink-0 text-rose-600" />
@@ -191,8 +191,8 @@ export function UploadModal({
               }}
               className={`flex items-center justify-center gap-1.5 py-2.5 text-xs sm:text-sm font-heading font-semibold rounded-lg transition ${
                 mode === "paste"
-                  ? "bg-white text-[#0F766E] shadow-xs"
-                  : "text-[#64748B] hover:text-[#1E3A5F]"
+                  ? "bg-white text-[#6C55C7] shadow-xs"
+                  : "text-[#6E6A89] hover:text-[#25233A]"
               }`}
             >
               <ClipboardPaste className="h-4 w-4 shrink-0" />
@@ -216,10 +216,10 @@ export function UploadModal({
                 onClick={() => fileInputRef.current?.click()}
                 className={`cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition ${
                   isDragging
-                    ? "border-[#0D9488] bg-[#ECFDF5]/60"
+                    ? "border-[#6C55C7] bg-[#F4F0FF]/70"
                     : files.length > 0
-                      ? "border-[#0D9488]/60 bg-[#ECFDF5]/25"
-                      : "border-slate-300 hover:border-[#0D9488] hover:bg-[#F8FAFC]"
+                      ? "border-[#6C55C7]/60 bg-[#F4F0FF]/35"
+                      : "border-[#D2C9F0] hover:border-[#6C55C7] hover:bg-[#FAF9FE]"
                 }`}
               >
                 <input
@@ -234,14 +234,14 @@ export function UploadModal({
                   }}
                 />
                 <div className="flex flex-col items-center gap-2">
-                  <div className="h-11 w-11 rounded-2xl bg-[#ECFDF5] text-[#0D9488] flex items-center justify-center">
+                  <div className="h-11 w-11 rounded-2xl bg-[#F4F0FF] text-[#6C55C7] flex items-center justify-center">
                     <Plus className="h-6 w-6" />
                   </div>
-                  <p className="font-heading text-sm font-bold text-[#1E3A5F]">
+                  <p className="font-heading text-sm font-bold text-[#25233A]">
                     Kéo thả nhiều file &amp; hình ảnh cùng lúc, hoặc bấm để chọn thêm
                   </p>
-                  <p className="text-xs text-[#64748B]">
-                    Chọn bao nhiêu file/ảnh tùy thích (.PDF, .DOCX, .TXT, .PNG, .JPG, Ghi âm)
+                  <p className="text-xs text-[#6E6A89]">
+                    Hỗ trợ .PDF, .DOCX, .TXT, .PNG, .JPG và File ghi âm bài giảng
                   </p>
                 </div>
               </div>
@@ -250,7 +250,7 @@ export function UploadModal({
               {files.length > 0 && (
                 <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-3 space-y-2 max-h-44 overflow-y-auto">
                   <div className="flex items-center justify-between px-1 text-xs">
-                    <span className="font-heading font-bold text-[#1E3A5F]">
+                    <span className="font-heading font-bold text-[#25233A]">
                       Danh sách đã chọn ({files.length} tệp)
                     </span>
                     <button
@@ -268,11 +268,11 @@ export function UploadModal({
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         {isImageFile(f) ? (
-                          <ImageIcon className="h-4 w-4 text-[#0D9488] shrink-0" />
+                          <ImageIcon className="h-4 w-4 text-[#299B72] shrink-0" />
                         ) : (
-                          <FileText className="h-4 w-4 text-[#1D4ED8] shrink-0" />
+                          <FileText className="h-4 w-4 text-[#6C55C7] shrink-0" />
                         )}
-                        <span className="font-medium text-[#1E3A5F] truncate">
+                        <span className="font-medium text-[#25233A] truncate">
                           {f.name}
                         </span>
                         <span className="font-mono-badge text-[11px] text-[#64748B] shrink-0">
@@ -294,7 +294,7 @@ export function UploadModal({
             </div>
           ) : mode === "youtube" ? (
             <div className="space-y-3 py-2">
-              <label className="block font-heading text-xs font-bold text-[#1E3A5F]">
+              <label className="block font-heading text-xs font-bold text-[#25233A]">
                 Đường dẫn video bài giảng YouTube (có phụ đề CC / mô tả bài học)
               </label>
               <input
@@ -302,7 +302,7 @@ export function UploadModal({
                 value={youtubeUrl}
                 onChange={(e) => setYoutubeUrl(e.target.value)}
                 placeholder="https://www.youtube.com/watch?v=..."
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20"
+                className="w-full rounded-xl border border-[#E6E2F2] px-3.5 py-3 text-sm focus:border-[#6C55C7] focus:outline-none focus:ring-2 focus:ring-[#6C55C7]/20"
               />
               <p className="text-xs text-[#64748B]">
                 Bạn có thể kết hợp thêm link YouTube này cùng các file PDF/ảnh đã chọn ở tab bên cạnh!
@@ -315,11 +315,11 @@ export function UploadModal({
                 value={pastedText}
                 onChange={(e) => setPastedText(e.target.value)}
                 placeholder="Dán văn bản giáo trình dài không giới hạn số chữ vào đây..."
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20"
+                className="w-full rounded-xl border border-[#E6E2F2] px-3.5 py-2.5 text-sm focus:border-[#6C55C7] focus:outline-none focus:ring-2 focus:ring-[#6C55C7]/20"
               />
-              <div className="flex items-center justify-between text-[11px] text-[#64748B]">
+              <div className="flex items-center justify-between text-[11px] text-[#6E6A89]">
                 <span>Không giới hạn số lượng ký tự</span>
-                <span className="font-mono-badge font-semibold text-[#0D9488]">
+                <span className="font-mono-badge font-semibold text-[#6C55C7]">
                   {pastedText.length.toLocaleString("vi-VN")} ký tự
                 </span>
               </div>
@@ -327,15 +327,15 @@ export function UploadModal({
           )}
 
           {/* Knowledge Separation Enrichment Toggle */}
-          <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] cursor-pointer">
+          <label className="flex items-start gap-3 p-3.5 rounded-xl bg-[#FAF9FE] border border-[#E6E2F2] cursor-pointer">
             <input
               type="checkbox"
               checked={enrichmentEnabled}
               onChange={(e) => setEnrichmentEnabled(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#0D9488]"
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#6C55C7]"
             />
             <div className="text-xs leading-relaxed">
-              <span className="font-heading font-bold text-[#1E3A5F]">
+              <span className="font-heading font-bold text-[#25233A]">
                 Bật &ldquo;Mở rộng tri thức có phân tách nhãn&rdquo;
               </span>
               <p className="text-[#475569] mt-1">
@@ -353,8 +353,8 @@ export function UploadModal({
           </label>
 
           {progressText && (
-            <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-xs font-semibold text-[#047857]">
-              <Loader2 className="h-4 w-4 animate-spin shrink-0 text-[#0D9488]" />
+            <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-[#F4F0FF] border border-[#DDD4FA] text-xs font-semibold text-[#6C55C7]">
+              <Loader2 className="h-4 w-4 animate-spin shrink-0 text-[#6C55C7]" />
               <span>{progressText}</span>
             </div>
           )}
@@ -378,7 +378,7 @@ export function UploadModal({
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F59E0B] hover:bg-[#D97706] disabled:opacity-60 text-[#1E3A5F] font-heading text-sm font-extrabold shadow-sm transition hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#6C55C7] hover:bg-[#5B44B2] disabled:opacity-60 text-white font-heading text-sm font-bold shadow-xs transition hover:-translate-y-0.5"
             >
               {loading ? (
                 <>

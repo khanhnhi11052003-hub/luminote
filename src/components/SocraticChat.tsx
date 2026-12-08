@@ -97,15 +97,15 @@ export function SocraticChat({
         }}
       >
         <div className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl bg-[#F59E0B] text-[#1E3A5F] flex items-center justify-center shadow-xs">
+          <div className="h-9 w-9 rounded-xl bg-[#F4F0FF] text-[#6C55C7] border border-[#DDD4FA] flex items-center justify-center shadow-2xs">
             <Lightbulb className="h-5 w-5" />
           </div>
           <div>
             <h3 className="font-heading text-sm font-bold lumi-heading">
-              Gia sư Lumi (Socratic)
+              Lumi AI Tutor (Hỏi đáp theo tài liệu)
             </h3>
             <p className="text-[11px] lumi-muted">
-              AI dẫn đường, Người học làm chủ
+              Ưu tiên nội dung tài liệu gốc • Gợi mở tư duy Socratic
             </p>
           </div>
         </div>
@@ -127,7 +127,7 @@ export function SocraticChat({
               <div
                 className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                   isUser
-                    ? "bg-[#0D9488] text-white rounded-br-md shadow-xs"
+                    ? "bg-[#6C55C7] text-white rounded-br-md shadow-xs"
                     : "lumi-surface-muted border rounded-bl-md"
                 }`}
               >
@@ -145,8 +145,8 @@ export function SocraticChat({
         {loading && (
           <div className="flex justify-start">
             <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-md lumi-surface-muted border px-3.5 py-2.5 text-xs lumi-muted">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0D9488]" />
-              Lumi đang suy nghĩ câu gợi mở...
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#6C55C7]" />
+              Lumi đang đối chiếu tài liệu và suy nghĩ...
             </div>
           </div>
         )}
@@ -164,7 +164,7 @@ export function SocraticChat({
             type="button"
             disabled={loading}
             onClick={() => sendMessage(p)}
-            className="shrink-0 text-[11px] font-medium px-3 py-1.5 rounded-full lumi-surface-muted border hover:border-[#0D9488] hover:text-[#0D9488] transition"
+            className="shrink-0 text-[11px] font-medium px-3 py-1.5 rounded-full lumi-surface-muted border hover:border-[#6C55C7] hover:text-[#6C55C7] transition"
           >
             {p}
           </button>
@@ -185,13 +185,13 @@ export function SocraticChat({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Hỏi Lumi hoặc thử giảng lại ý bạn vừa học..."
-          className="flex-1 rounded-xl border px-3.5 py-2 text-sm focus:border-[#0D9488] focus:outline-none focus:ring-2 focus:ring-[#0D9488]/20 bg-transparent"
+          className="flex-1 rounded-xl border px-3.5 py-2 text-sm focus:border-[#6C55C7] focus:outline-none focus:ring-2 focus:ring-[#6C55C7]/20 bg-transparent"
           style={{ borderColor: "var(--lumi-border)" }}
         />
         <button
           type="submit"
           disabled={!input.trim() || loading}
-          className="h-10 w-10 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] disabled:opacity-40 text-white flex items-center justify-center transition hover:-translate-y-0.5 shrink-0"
+          className="h-10 w-10 rounded-xl bg-[#6C55C7] hover:bg-[#5B44B2] disabled:opacity-40 text-white flex items-center justify-center transition hover:-translate-y-0.5 shrink-0"
         >
           <Send className="h-4 w-4" />
         </button>

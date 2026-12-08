@@ -16,10 +16,10 @@ interface QuizStudioProps {
 }
 
 const BLOOM_STYLE: Record<string, string> = {
-  "Nhận biết": "bg-slate-500/12 text-slate-700 border border-slate-300/60",
-  "Thông hiểu": "bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]",
-  "Vận dụng": "bg-amber-500/15 text-[#B45309] border border-amber-400/50",
-  "Vận dụng cao": "bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]",
+  "Nhận biết": "bg-[#F6F4FC] text-[#585472] border border-[#E6E2F2]",
+  "Thông hiểu": "bg-[#F4F0FF] text-[#6C55C7] border border-[#DDD4FA]",
+  "Vận dụng": "bg-[#FDF6EC] text-[#B8771D] border border-[#F5DAB1]",
+  "Vận dụng cao": "bg-[#EAF7F2] text-[#1F7A58] border border-[#B8E6D4]",
 };
 
 export function QuizStudio({ notebook, onCompleteQuiz }: QuizStudioProps) {
@@ -76,17 +76,17 @@ export function QuizStudio({ notebook, onCompleteQuiz }: QuizStudioProps) {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <div className="font-mono-badge inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/50 text-[#B45309] text-xs font-bold">
-            <Trophy className="h-4 w-4 text-[#F59E0B]" />
+          <div className="font-mono-badge inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F0FF] border border-[#DDD4FA] text-[#6C55C7] text-xs font-bold">
+            <Trophy className="h-4 w-4 text-[#6C55C7]" />
             Đúng: {correctCount}/{answeredCount} ({answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0}%)
           </div>
           {answeredCount > 0 && (
             <button
               type="button"
               onClick={handleReset}
-              className="lumi-btn lumi-card inline-flex items-center gap-1.5 px-3.5 font-heading text-xs font-semibold hover:border-[#0D9488]"
+              className="lumi-btn lumi-card inline-flex items-center gap-1.5 px-3.5 font-heading text-xs font-semibold hover:border-[#6C55C7]"
             >
-              <RotateCcw className="h-3.5 w-3.5 text-[#0D9488]" />
+              <RotateCcw className="h-3.5 w-3.5 text-[#6C55C7]" />
               Làm lại
             </button>
           )}
@@ -104,7 +104,7 @@ export function QuizStudio({ notebook, onCompleteQuiz }: QuizStudioProps) {
           return (
             <div key={q.id} className="lumi-card p-6 sm:p-7 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono-badge text-xs font-bold text-[#0D9488]">
+                <span className="font-mono-badge text-xs font-bold text-[#6C55C7]">
                   CÂU {String(qIdx + 1).padStart(2, "0")}
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
@@ -135,15 +135,15 @@ export function QuizStudio({ notebook, onCompleteQuiz }: QuizStudioProps) {
                   const isRightOption = oIdx === q.correctIndex;
 
                   let btnStyle =
-                    "lumi-card hover:border-[#0D9488] hover:-translate-y-0.5";
+                    "lumi-card hover:border-[#6C55C7] hover:-translate-y-0.5";
 
                   if (isAnswered) {
                     if (isRightOption) {
                       btnStyle =
-                        "rounded-xl border-2 border-[#0D9488] bg-[#ECFDF5] text-[#047857] font-semibold";
+                        "rounded-xl border-2 border-[#299B72] bg-[#EAF7F2] text-[#1A5E45] font-semibold";
                     } else if (isSelected && !isRightOption) {
                       btnStyle =
-                        "rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-800";
+                        "rounded-xl border-2 border-[#DC4C64] bg-[#FDF0F2] text-[#8E2034]";
                     } else {
                       btnStyle =
                         "rounded-xl border border-slate-200/50 opacity-55";
@@ -159,16 +159,16 @@ export function QuizStudio({ notebook, onCompleteQuiz }: QuizStudioProps) {
                       className={`w-full text-left px-5 py-3.5 flex items-center justify-between gap-3 text-sm transition-all ${btnStyle}`}
                     >
                       <span>
-                        <strong className="font-mono-badge mr-2.5 text-[#0D9488]">
+                        <strong className="font-mono-badge mr-2.5 text-[#6C55C7]">
                           {String.fromCharCode(65 + oIdx)}.
                         </strong>
                         {opt}
                       </span>
                       {isAnswered && isRightOption && (
-                        <CheckCircle2 className="h-5 w-5 text-[#0D9488] shrink-0" />
+                        <CheckCircle2 className="h-5 w-5 text-[#299B72] shrink-0" />
                       )}
                       {isAnswered && isSelected && !isRightOption && (
-                        <XCircle className="h-5 w-5 text-rose-600 shrink-0" />
+                        <XCircle className="h-5 w-5 text-[#DC4C64] shrink-0" />
                       )}
                     </button>
                   );
@@ -181,8 +181,8 @@ export function QuizStudio({ notebook, onCompleteQuiz }: QuizStudioProps) {
                   <div
                     className={`rounded-xl p-4 sm:p-5 text-sm border ${
                       isCorrect
-                        ? "bg-[#ECFDF5]/80 border-[#A7F3D0] text-[#064E3B]"
-                        : "bg-rose-50/80 border-rose-200 text-rose-900"
+                        ? "bg-[#EAF7F2] border-[#B8E6D4] text-[#1A5E45]"
+                        : "bg-[#FDF0F2] border-[#F6C5CE] text-[#8E2034]"
                     }`}
                   >
                     <p className="leading-relaxed">
@@ -194,8 +194,8 @@ export function QuizStudio({ notebook, onCompleteQuiz }: QuizStudioProps) {
                   </div>
 
                   {/* Hộp nổi bật màu vàng nhạt: 💡 Mẹo ghi nhớ nhanh (Memory Tip) */}
-                  <div className="rounded-xl p-4 sm:p-5 bg-[#FEF9C3] border border-[#FDE047] text-[#713F12] text-sm flex items-start gap-2.5 shadow-2xs">
-                    <Lightbulb className="h-4 w-4 text-[#D97706] shrink-0 mt-0.5" />
+                  <div className="rounded-xl p-4 sm:p-5 bg-[#FDF6EC] border border-[#F5DAB1] text-[#7D4F12] text-sm flex items-start gap-2.5 shadow-2xs">
+                    <Lightbulb className="h-4 w-4 text-[#E6A23C] shrink-0 mt-0.5" />
                     <div>
                       <strong className="font-heading">
                         💡 Mẹo ghi nhớ nhanh (Memory Tip):{" "}
@@ -211,7 +211,7 @@ export function QuizStudio({ notebook, onCompleteQuiz }: QuizStudioProps) {
       </div>
 
       {answeredCount === questions.length && (
-        <div className="lumi-card p-4 text-center font-heading text-sm font-bold text-[#0D9488]">
+        <div className="lumi-card p-4 text-center font-heading text-sm font-bold text-[#299B72]">
           Hoàn thành bài Quiz! Điểm của bạn: {scorePercent}% ({correctCount}/{questions.length} câu đúng)
         </div>
       )}

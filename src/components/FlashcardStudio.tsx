@@ -25,23 +25,23 @@ const RATINGS: {
 }[] = [
   {
     rating: 1,
-    label: "Quên - 1p",
-    cls: "border-rose-300 bg-rose-500/10 hover:bg-rose-500/20 text-rose-700",
+    label: "Quên • 1p",
+    cls: "border-[#F6C5CE] bg-[#FDF0F2] hover:bg-[#FADCE1] text-[#C83750]",
   },
   {
     rating: 2,
-    label: "Khó - 1 ngày",
-    cls: "border-amber-300 bg-amber-500/12 hover:bg-amber-500/22 text-[#B45309]",
+    label: "Khó • 1 ngày",
+    cls: "border-[#F5DAB1] bg-[#FDF6EC] hover:bg-[#FAECD8] text-[#B8771D]",
   },
   {
     rating: 3,
-    label: "Tốt - 4 ngày",
-    cls: "border-teal-300 bg-teal-500/12 hover:bg-teal-500/22 text-[#0F766E]",
+    label: "Tốt • 4 ngày",
+    cls: "border-[#B8E6D4] bg-[#EAF7F2] hover:bg-[#D7F0E6] text-[#1F7A58]",
   },
   {
     rating: 4,
-    label: "Dễ - 7 ngày",
-    cls: "border-blue-300 bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8]",
+    label: "Dễ • 7 ngày",
+    cls: "border-[#DDD4FA] bg-[#F4F0FF] hover:bg-[#EAE3FF] text-[#6C55C7]",
   },
 ];
 
@@ -83,19 +83,19 @@ export function FlashcardStudio({ notebook, onRateCard }: FlashcardStudioProps) 
       {/* Top FSRS Metrics Bar */}
       <div className="lumi-card px-6 py-4.5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
-          <span className="inline-flex items-center gap-1.5 font-heading font-bold text-[#0D9488]">
-            <Sparkles className="h-4 w-4 text-[#F59E0B]" />
+          <span className="inline-flex items-center gap-1.5 font-heading font-bold text-[#6C55C7]">
+            <Sparkles className="h-4 w-4 text-[#6C55C7]" />
             Lặp lại ngắt quãng FSRS
           </span>
           <span className="inline-flex items-center gap-1.5 lumi-muted">
-            <Clock className="h-4 w-4 text-[#F59E0B]" />
+            <Clock className="h-4 w-4 text-[#E6A23C]" />
             Đến hạn:{" "}
             <strong className="font-mono-badge lumi-heading">
               {dueCount}/{cards.length}
             </strong>
           </span>
           <span className="inline-flex items-center gap-1.5 lumi-muted">
-            <CheckCircle2 className="h-4 w-4 text-[#0D9488]" />
+            <CheckCircle2 className="h-4 w-4 text-[#299B72]" />
             Đã ôn:{" "}
             <strong className="font-mono-badge lumi-heading">
               {notebook.stats.cardsReviewed}
@@ -111,7 +111,7 @@ export function FlashcardStudio({ notebook, onRateCard }: FlashcardStudioProps) 
               setShowHint(false);
               setIndex((prev) => (prev - 1 + cards.length) % cards.length);
             }}
-            className="lumi-btn px-3 lumi-card hover:border-[#0D9488]"
+            className="lumi-btn px-3 lumi-card hover:border-[#6C55C7]"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -125,7 +125,7 @@ export function FlashcardStudio({ notebook, onRateCard }: FlashcardStudioProps) 
               setShowHint(false);
               setIndex((prev) => (prev + 1) % cards.length);
             }}
-            className="lumi-btn px-3 lumi-card hover:border-[#0D9488]"
+            className="lumi-btn px-3 lumi-card hover:border-[#6C55C7]"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -149,7 +149,7 @@ export function FlashcardStudio({ notebook, onRateCard }: FlashcardStudioProps) 
           {/* FRONT */}
           <div className="absolute inset-0 backface-hidden lumi-card-interactive p-8 sm:p-10 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono-badge text-xs font-bold uppercase tracking-wider text-[#0D9488] bg-teal-500/10 px-3.5 py-1.5 rounded-full">
+              <span className="font-mono-badge text-xs font-bold uppercase tracking-wider text-[#6C55C7] bg-[#F4F0FF] px-3.5 py-1.5 rounded-full">
                 Mặt trước • Khái niệm / Câu hỏi
               </span>
               <span className="font-mono-badge text-xs lumi-muted">
@@ -163,8 +163,8 @@ export function FlashcardStudio({ notebook, onRateCard }: FlashcardStudioProps) 
                 {card.front}
               </p>
               {showHint && card.hint && (
-                <p className="mt-5 inline-flex items-center gap-1.5 text-xs sm:text-sm text-[#B45309] bg-amber-500/12 border border-amber-500/30 rounded-xl px-4 py-2.5">
-                  <Lightbulb className="h-4 w-4 text-[#F59E0B] shrink-0" />
+                <p className="mt-5 inline-flex items-center gap-1.5 text-xs sm:text-sm text-[#7D4F12] bg-[#FDF6EC] border border-[#F5DAB1] rounded-xl px-4 py-2.5">
+                  <Lightbulb className="h-4 w-4 text-[#E6A23C] shrink-0" />
                   <span>Gợi ý: {card.hint}</span>
                 </p>
               )}
@@ -178,15 +178,15 @@ export function FlashcardStudio({ notebook, onRateCard }: FlashcardStudioProps) 
                     e.stopPropagation();
                     setShowHint((h) => !h);
                   }}
-                  className="inline-flex items-center gap-1.5 text-[#D97706] hover:text-[#B45309] font-heading font-bold"
+                  className="inline-flex items-center gap-1.5 text-[#B8771D] hover:text-[#8E5B14] font-heading font-bold"
                 >
-                  <Lightbulb className="h-4 w-4 text-[#F59E0B]" />
+                  <Lightbulb className="h-4 w-4 text-[#E6A23C]" />
                   {showHint ? "Ẩn gợi ý" : "Bật tia sáng gợi ý"}
                 </button>
               ) : (
                 <span />
               )}
-              <span className="inline-flex items-center gap-1.5 font-heading font-semibold text-[#0D9488]">
+              <span className="inline-flex items-center gap-1.5 font-heading font-semibold text-[#6C55C7]">
                 <RotateCcw className="h-4 w-4" />
                 Chạm để lật thẻ 3D
               </span>
@@ -194,9 +194,9 @@ export function FlashcardStudio({ notebook, onRateCard }: FlashcardStudioProps) 
           </div>
 
           {/* BACK */}
-          <div className="absolute inset-0 backface-hidden rotate-y-180 lumi-card p-8 sm:p-10 flex flex-col justify-between border-2 border-[#0D9488]">
+          <div className="absolute inset-0 backface-hidden rotate-y-180 lumi-card p-8 sm:p-10 flex flex-col justify-between border-2 border-[#6C55C7]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono-badge text-xs font-bold uppercase tracking-wider text-white bg-[#0D9488] px-3.5 py-1.5 rounded-full">
+              <span className="font-mono-badge text-xs font-bold uppercase tracking-wider text-white bg-[#6C55C7] px-3.5 py-1.5 rounded-full">
                 Mặt sau • Đáp án sáng tỏ
               </span>
               <span

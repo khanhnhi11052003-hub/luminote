@@ -49,7 +49,7 @@ export function SlideStudio({ notebook }: SlideStudioProps) {
       {/* Toolbar */}
       <div className="lumi-card px-6 py-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-teal-500/12 text-[#0D9488] flex items-center justify-center">
+          <div className="h-10 w-10 rounded-xl bg-[#F4F0FF] text-[#6C55C7] flex items-center justify-center">
             <Presentation className="h-5 w-5" />
           </div>
           <div>
@@ -66,7 +66,7 @@ export function SlideStudio({ notebook }: SlideStudioProps) {
           type="button"
           onClick={handleExport}
           disabled={exporting}
-          className="lumi-btn inline-flex items-center gap-2 px-4 py-2.5 bg-[#F59E0B] hover:bg-[#D97706] disabled:opacity-60 text-[#1E3A5F] font-heading text-sm font-extrabold shadow-sm"
+          className="lumi-btn inline-flex items-center gap-2 px-4 py-2.5 bg-[#6C55C7] hover:bg-[#5B44B2] disabled:opacity-60 text-white font-heading text-sm font-bold shadow-xs"
         >
           {exporting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -82,22 +82,22 @@ export function SlideStudio({ notebook }: SlideStudioProps) {
         <div
           className={`aspect-video w-full rounded-2xl p-6 sm:p-10 flex flex-col justify-between overflow-hidden shadow-inner ${
             isTitleSlide
-              ? "bg-gradient-to-br from-[#1E3A5F] via-[#163252] to-[#0F766E] text-white"
-              : "bg-[#F8FAFC] border border-[#E2E8F0] text-[#1E293B]"
+              ? "bg-[#25233A] text-white border border-[#3B3759]"
+              : "bg-[#F8F7FC] border border-[#E6E2F2] text-[#25233A]"
           }`}
         >
           {isTitleSlide ? (
             <>
-              <div className="w-16 h-1.5 rounded-full bg-[#F59E0B]" />
+              <div className="w-16 h-1.5 rounded-full bg-[#6C55C7]" />
               <div className="space-y-3 max-w-2xl">
                 <h2 className="font-heading text-2xl sm:text-4xl font-extrabold leading-tight text-white">
                   {current.title}
                 </h2>
-                <p className="text-sm sm:text-lg text-teal-100">
+                <p className="text-sm sm:text-lg text-[#D2C9F0]">
                   {current.subtitle || slideDeck.subtitle}
                 </p>
               </div>
-              <div className="font-mono-badge text-xs text-teal-200/80">
+              <div className="font-mono-badge text-xs text-[#C5C0DC]">
                 LumiNote Studio • Thắp sáng tri thức
               </div>
             </>
@@ -105,28 +105,28 @@ export function SlideStudio({ notebook }: SlideStudioProps) {
             <>
               <div>
                 <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="font-heading font-bold text-[#0D9488]">
+                  <span className="font-heading font-bold text-[#6C55C7]">
                     {slideDeck.title}
                   </span>
-                  <span className="font-mono-badge text-[#64748B]">
+                  <span className="font-mono-badge text-[#7C7896]">
                     Slide {safeIdx + 1} / {slides.length}
                   </span>
                 </div>
-                <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#1E3A5F]">
+                <h2 className="font-heading text-xl sm:text-2xl font-extrabold text-[#25233A]">
                   {current.title}
                 </h2>
                 {current.subtitle && (
-                  <p className="text-xs sm:text-sm text-[#0F766E] font-medium mt-1">
+                  <p className="text-xs sm:text-sm text-[#6C55C7] font-medium mt-1">
                     {current.subtitle}
                   </p>
                 )}
               </div>
 
-              <div className="bg-white rounded-xl border border-[#E2E8F0] p-4 sm:p-5 my-3 flex-1 overflow-y-auto shadow-2xs">
-                <ul className="space-y-2.5 text-xs sm:text-base text-[#1E293B]">
+              <div className="bg-white rounded-xl border border-[#E6E2F2] p-4 sm:p-5 my-3 flex-1 overflow-y-auto shadow-2xs">
+                <ul className="space-y-2.5 text-xs sm:text-base text-[#25233A]">
                   {current.bullets.map((b, i) => (
                     <li key={i} className="flex items-start gap-2.5">
-                      <span className="mt-2 h-2 w-2 rounded-full bg-[#0D9488] shrink-0" />
+                      <span className="mt-2 h-2 w-2 rounded-full bg-[#6C55C7] shrink-0" />
                       <span>{b}</span>
                     </li>
                   ))}
@@ -156,8 +156,8 @@ export function SlideStudio({ notebook }: SlideStudioProps) {
                 onClick={() => setActiveIdx(idx)}
                 className={`font-mono-badge px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                   idx === safeIdx
-                    ? "bg-[#0D9488] text-white shadow-xs"
-                    : "lumi-surface-muted border lumi-muted hover:text-[#0D9488]"
+                    ? "bg-[#6C55C7] text-white shadow-xs"
+                    : "lumi-surface-muted border lumi-muted hover:text-[#6C55C7]"
                 }`}
               >
                 {idx + 1}
@@ -186,7 +186,7 @@ export function SlideStudio({ notebook }: SlideStudioProps) {
             borderColor: "var(--lumi-border)",
           }}
         >
-          <div className="flex items-center gap-1.5 font-heading text-xs font-bold text-[#0D9488] mb-2">
+          <div className="flex items-center gap-1.5 font-heading text-xs font-bold text-[#6C55C7] mb-2">
             <Mic className="h-4 w-4" />
             Kịch bản thuyết trình (Speaker Notes — Slide {safeIdx + 1})
           </div>
@@ -196,9 +196,9 @@ export function SlideStudio({ notebook }: SlideStudioProps) {
 
       {/* Predicted Q&A */}
       {slideDeck.predictedQA && slideDeck.predictedQA.length > 0 && (
-        <div className="lumi-card p-6 sm:p-7 space-y-4 border-l-4 border-l-[#F59E0B]">
+        <div className="lumi-card p-6 sm:p-7 space-y-4 border-l-4 border-l-[#6C55C7]">
           <div className="flex items-center gap-2 font-heading text-base font-bold lumi-heading">
-            <HelpCircle className="h-5 w-5 text-[#F59E0B]" />
+            <HelpCircle className="h-5 w-5 text-[#6C55C7]" />
             5 Câu hỏi phản biện dự kiến từ Giảng viên
           </div>
           <div className="space-y-3.5">
@@ -211,7 +211,7 @@ export function SlideStudio({ notebook }: SlideStudioProps) {
                   {i + 1}. {qa.question}
                 </p>
                 <p className="text-sm leading-relaxed">
-                  <strong className="text-[#0D9488] font-heading">
+                  <strong className="text-[#6C55C7] font-heading">
                     Gợi ý trả lời:
                   </strong>{" "}
                   {qa.suggestedAnswer}
