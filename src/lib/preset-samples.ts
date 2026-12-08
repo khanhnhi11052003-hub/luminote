@@ -311,6 +311,14 @@ Tại Việt Nam, thanh toán không tiền mặt (VietQR, ví điện tử) và
         citation: "Từ tài liệu gốc - 08:15",
         fsrs: createInitialFSRS(),
       },
+      {
+        id: "fc_yt_2",
+        front: "Vì sao Mô hình ngôn ngữ lớn (LLM) có thể sinh ra 'Ảo giác AI'?",
+        back: "Vì LLM hoạt động bằng cách dự đoán token tiếp theo theo xác suất ngữ cảnh chứ không tự đối chiếu sự thật nếu thiếu nguồn dữ liệu xác thực.",
+        hint: "Xem mốc video [00:45] và [04:20].",
+        citation: "Từ tài liệu gốc - 04:20",
+        fsrs: createInitialFSRS(),
+      },
     ],
     quiz: [
       {

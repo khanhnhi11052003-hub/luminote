@@ -23,6 +23,13 @@ import {
   BarChart3,
   Clock,
   Star,
+  RotateCcw,
+  Eye,
+  EyeOff,
+  ChevronLeft,
+  ChevronRight,
+  Lightbulb,
+  X,
 } from "lucide-react";
 import { StudyNotebook, UserRole } from "@/types/luminote";
 import { createPresetNotebook } from "@/lib/preset-samples";
@@ -121,6 +128,86 @@ const FAQS = [
   },
 ];
 
+type MiniPreviewTab = "cornell" | "flashcard" | "rag";
+
+interface RagPreviewClaim {
+  id: string;
+  title: string;
+  claim: string;
+  citation: string;
+  isEnrichment: boolean;
+}
+
+interface SourceSegment {
+  tag: string;
+  body: string;
+}
+
+function parseSourceSegments(rawText: string): SourceSegment[] {
+  const parts = rawText
+    .split(/(?=\[(?:Trang|Slide|\d{2}:\d{2})[^\]]*\])/g)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  return parts.map((part, idx) => {
+    const match = part.match(/^\[([^\]]+)\]\s*([\s\S]*)$/);
+    if (match) {
+      return { tag: match[1].trim(), body: match[2].trim() };
+    }
+    return { tag: `Đoạn ${idx + 1}`, body: part };
+  });
+}
+
+function buildRagPreviewClaims(nb: StudyNotebook): RagPreviewClaim[] {
+  const claims: RagPreviewClaim[] = [];
+  const usedCitations = new Set<string>();
+
+  for (const sec of nb.outline.sections) {
+    if (sec.sourceType === "source") {
+      claims.push({
+        id: sec.id,
+        title: sec.heading,
+        claim: sec.content,
+        citation: sec.citation,
+        isEnrichment: false,
+      });
+      usedCitations.add(sec.citation);
+    }
+  }
+
+  for (const card of nb.flashcards) {
+    if (
+      card.citation &&
+      !card.citation.includes("Mở rộng") &&
+      !usedCitations.has(card.citation)
+    ) {
+      claims.push({
+        id: card.id,
+        title: card.front,
+        claim: card.back,
+        citation: card.citation,
+        isEnrichment: false,
+      });
+      usedCitations.add(card.citation);
+    }
+  }
+
+  const enrichmentSec = nb.outline.sections.find(
+    (s) => s.sourceType === "enrichment"
+  );
+  if (enrichmentSec) {
+    claims.push({
+      id: enrichmentSec.id,
+      title: enrichmentSec.heading,
+      claim: enrichmentSec.content,
+      citation: enrichmentSec.citation || "Lumi Mở rộng",
+      isEnrichment: true,
+    });
+  }
+
+  return claims;
+}
+
 export default function LandingPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -132,6 +219,14 @@ export default function LandingPage() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [previewNb, setPreviewNb] = useState<StudyNotebook | null>(null);
   const [activePresetKey, setActivePresetKey] = useState<string | null>(null);
+  const [previewTab, setPreviewTab] = useState<MiniPreviewTab>("cornell");
+  const [cornellMaskNotes, setCornellMaskNotes] = useState(false);
+  const [revealedCornellIds, setRevealedCornellIds] = useState<string[]>([]);
+  const [miniCardIdx, setMiniCardIdx] = useState(0);
+  const [miniCardFlipped, setMiniCardFlipped] = useState(false);
+  const [miniShowHint, setMiniShowHint] = useState(false);
+  const [miniFsrsFeedback, setMiniFsrsFeedback] = useState<string | null>(null);
+  const [selectedRagIdx, setSelectedRagIdx] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const goToWorkspace = (targetRole: UserRole, notebook?: StudyNotebook) => {
@@ -152,6 +247,29 @@ export default function LandingPage() {
     setUploadError(null);
     setActivePresetKey(presetKey);
     setPreviewNb(createPresetNotebook(presetKey));
+    setCornellMaskNotes(false);
+    setRevealedCornellIds([]);
+    setMiniCardIdx(0);
+    setMiniCardFlipped(false);
+    setMiniShowHint(false);
+    setMiniFsrsFeedback(null);
+    setSelectedRagIdx(0);
+  };
+
+  const handleMiniFsrsRate = (label: string, interval: string) => {
+    if (!previewNb || previewNb.flashcards.length === 0) return;
+    const total = previewNb.flashcards.length;
+    const nextIdx = (miniCardIdx + 1) % total;
+    setMiniFsrsFeedback(
+      `Đã ghi nhận "${label}" → hẹn ôn lại sau ${interval}${
+        total > 1 ? ` • Đã chuyển sang thẻ ${nextIdx + 1}/${total}` : ""
+      }`
+    );
+    setMiniCardFlipped(false);
+    setMiniShowHint(false);
+    if (total > 1) {
+      setMiniCardIdx(nextIdx);
+    }
   };
 
   const handleRealFileUpload = async (fileList: FileList | null) => {
@@ -244,27 +362,27 @@ export default function LandingPage() {
       </header>
 
       {/* =====================================================================
-          2. HERO SECTION & INTERACTIVE UPLOAD DROPZONE
+          2. HERO SECTION & INTERACTIVE UPLOAD DROPZONE (COMPACT LAPTOP FIT)
          ===================================================================== */}
-      <section id="top" className="pt-12 pb-16 sm:pt-16 sm:pb-20 px-4 sm:px-6 bg-white border-b border-slate-200/70">
-        <div className="max-w-5xl mx-auto text-center space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F3EEFF] border border-[#DDD6FE] text-xs font-heading font-semibold text-[#6D28D9]">
-            <Sparkles className="h-3.5 w-3.5" />
+      <section id="top" className="pt-7 pb-10 sm:pt-9 sm:pb-12 px-4 sm:px-6 bg-white border-b border-slate-200/70">
+        <div className="max-w-4xl mx-auto text-center space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F3EEFF] border border-[#DDD6FE] text-[11px] sm:text-xs font-heading font-semibold text-[#6D28D9]">
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
             <span>Nền tảng EdTech AI chuẩn sư phạm cho Sinh viên, Giảng viên &amp; Phụ huynh</span>
           </div>
 
-          <h1 className="font-heading text-3xl sm:text-5xl lg:text-[52px] font-extrabold tracking-[-0.025em] text-[#0F2544] leading-[1.15] max-w-4xl mx-auto">
-            Tải tài liệu một lần.
-            <br />
-            <span className="text-[#1E3A5F]">Sáng tỏ mọi kiến thức</span> cùng AI.
+          <h1 className="font-heading text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-[-0.025em] text-[#0F2544] leading-[1.16] max-w-3xl mx-auto">
+            Tải tài liệu một lần.{" "}
+            <span className="text-[#1E3A5F] block sm:inline">Sáng tỏ mọi kiến thức cùng AI.</span>
           </h1>
 
-          <p className="text-base sm:text-lg text-[#475569] max-w-2xl mx-auto leading-relaxed">
-            Biến giáo trình PDF, Word, ảnh chụp vở viết hay link YouTube thành Đề cương có trích dẫn, Flashcard FSRS, Quiz luyện thi, Podcast 2 MC và Slide thuyết trình trong vài giây.
+          <p className="text-sm sm:text-[15px] text-[#475569] max-w-2xl mx-auto leading-relaxed line-clamp-2">
+            Biến PDF, Word, ảnh chụp bài giảng hay YouTube thành Đề cương Cornell,
+            <br className="hidden sm:inline" /> Flashcard FSRS, Quiz, Podcast 2 MC và Slide .pptx có trích dẫn chỉ trong vài giây.
           </p>
 
           {/* Interactive Dropzone */}
-          <div className="pt-2 max-w-3xl mx-auto">
+          <div className="pt-1 max-w-3xl mx-auto">
             <div
               onDragOver={(e) => {
                 e.preventDefault();
@@ -276,7 +394,7 @@ export default function LandingPage() {
                 setIsDragging(false);
                 handleRealFileUpload(e.dataTransfer.files);
               }}
-              className={`rounded-2xl border-2 border-dashed p-6 sm:p-8 bg-[#F8FAFD] transition-all duration-200 ${
+              className={`rounded-2xl border-2 border-dashed p-4 sm:p-6 bg-[#F8FAFD] transition-all duration-200 ${
                 isDragging
                   ? "border-[#7C3AED] bg-[#F3EEFF]/50"
                   : "border-slate-300 hover:border-[#1E3A5F]"
@@ -296,24 +414,24 @@ export default function LandingPage() {
 
               <div
                 onClick={() => !uploading && fileInputRef.current?.click()}
-                className="cursor-pointer flex flex-col items-center gap-3 py-1"
+                className="cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-3.5 py-1 text-center sm:text-left"
               >
-                <div className="h-12 w-12 rounded-xl bg-[#0F2544] text-white flex items-center justify-center shadow-xs">
+                <div className="h-11 w-11 rounded-xl bg-[#0F2544] text-white flex items-center justify-center shadow-xs shrink-0">
                   {uploading ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-[#22D3EE]" />
+                    <Loader2 className="h-5 w-5 animate-spin text-[#22D3EE]" />
                   ) : (
                     <Upload className="h-5 w-5 text-[#22D3EE]" />
                   )}
                 </div>
 
                 <div>
-                  <p className="font-heading text-sm sm:text-base font-bold text-[#0F2544]">
+                  <p className="font-heading text-sm sm:text-[15px] font-bold text-[#0F2544]">
                     {uploading
                       ? uploadStatus || "Đang phân tích tài liệu..."
-                      : "Kéo thả nhiều file PDF, Word, ảnh chụp cùng lúc hoặc bấm để chọn"}
+                      : "Kéo thả file PDF, Word, ảnh chụp bài giảng hoặc bấm để tải lên"}
                   </p>
-                  <p className="font-mono-badge text-xs text-[#64748B] mt-1">
-                    Không giới hạn số lượng tệp &amp; số chữ • Tự động trích dẫn nguồn gốc
+                  <p className="font-mono-badge text-[11px] sm:text-xs text-[#64748B] mt-0.5">
+                    Hỗ trợ tải nhiều tệp cùng lúc • Tự động OCR trang scan &amp; trích dẫn nguồn gốc
                   </p>
                 </div>
               </div>
@@ -325,109 +443,565 @@ export default function LandingPage() {
               )}
 
               {/* Quick Sample Triggers */}
-              <div className="mt-5 pt-5 border-t border-slate-200/80 space-y-2.5">
-                <p className="text-xs font-heading font-semibold text-[#64748B]">
-                  Hoặc xem trước ngay với học liệu mẫu:
-                </p>
+              <div className="mt-4 pt-3.5 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-center gap-2">
+                <span className="text-xs font-heading font-semibold text-[#64748B] whitespace-nowrap">
+                  Bấm thử học liệu mẫu:
+                </span>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
                     onClick={() => handleSampleClick("kinh-te-so")}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-heading font-semibold transition ${
+                    className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-heading font-semibold transition ${
                       activePresetKey === "kinh-te-so"
-                        ? "border-[#1E3A5F] bg-[#0F2544] text-white"
+                        ? "border-[#0F2544] bg-[#0F2544] text-white shadow-xs"
                         : "border-slate-200 bg-white hover:border-[#1E3A5F] text-[#0F2544]"
                     }`}
                   >
-                    <FileText className="h-3.5 w-3.5 text-[#0891B2]" />
+                    <FileText
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        activePresetKey === "kinh-te-so" ? "text-[#22D3EE]" : "text-[#0891B2]"
+                      }`}
+                    />
                     Giáo trình Kinh tế số.pdf
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleSampleClick("chuoi-cung-ung")}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-heading font-semibold transition ${
+                    className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-heading font-semibold transition ${
                       activePresetKey === "chuoi-cung-ung"
-                        ? "border-[#1E3A5F] bg-[#0F2544] text-white"
+                        ? "border-[#0F2544] bg-[#0F2544] text-white shadow-xs"
                         : "border-slate-200 bg-white hover:border-[#1E3A5F] text-[#0F2544]"
                     }`}
                   >
-                    <Presentation className="h-3.5 w-3.5 text-[#7C3AED]" />
+                    <Presentation
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        activePresetKey === "chuoi-cung-ung" ? "text-[#C4B5FD]" : "text-[#7C3AED]"
+                      }`}
+                    />
                     Bài giảng Chuỗi cung ứng.pptx
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleSampleClick("youtube-ai")}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-heading font-semibold transition ${
+                    className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-heading font-semibold transition ${
                       activePresetKey === "youtube-ai"
-                        ? "border-[#1E3A5F] bg-[#0F2544] text-white"
+                        ? "border-[#0F2544] bg-[#0F2544] text-white shadow-xs"
                         : "border-slate-200 bg-white hover:border-[#1E3A5F] text-[#0F2544]"
                     }`}
                   >
-                    <Youtube className="h-3.5 w-3.5 text-rose-600" />
-                    Link YouTube bài giảng
+                    <Youtube
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        activePresetKey === "youtube-ai" ? "text-rose-300" : "text-rose-600"
+                      }`}
+                    />
+                    Link YouTube
                   </button>
                 </div>
               </div>
 
-              {/* Instant 4-Output Preview */}
-              {previewNb && (
-                <div className="mt-5 text-left rounded-xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4 shadow-xs lumi-subtab-panel">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <span className="font-mono-badge text-[11px] font-semibold text-[#0891B2]">
-                        Xem trước kết quả AI
-                      </span>
-                      <h3 className="font-heading text-sm sm:text-base font-bold text-[#0F2544]">
-                        {previewNb.title}
-                      </h3>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => goToWorkspace(role, previewNb)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F2544] hover:bg-[#1E3A5F] text-white font-heading text-xs font-semibold transition"
-                    >
-                      <span>Mở trong Dashboard</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+              {/* Interactive 3-Tab Mini-Preview */}
+              {previewNb && (() => {
+                const currentCard =
+                  previewNb.flashcards[miniCardIdx] || previewNb.flashcards[0];
+                const ragClaims = buildRagPreviewClaims(previewNb);
+                const activeClaim = ragClaims[selectedRagIdx] || ragClaims[0];
+                const sourceSegments = parseSourceSegments(previewNb.rawText);
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                    <div className="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3 space-y-1">
-                      <div className="font-heading font-bold text-[#0F2544]">1. Đề cương</div>
-                      <p className="text-[#475569] line-clamp-2">{previewNb.outline.sections[0]?.heading}</p>
+                return (
+                  <div className="mt-4 text-left rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 space-y-3.5 shadow-sm lumi-subtab-panel">
+                    {/* Header + Tab Switcher + Open CTA */}
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                      <div className="min-w-0 flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#ECFEFF] text-[#0E7490] font-mono-badge text-[10px] font-semibold">
+                              Xem trước tương tác
+                            </span>
+                            <span className="font-mono-badge text-[11px] text-[#64748B] truncate">
+                              {previewNb.sourceName}
+                            </span>
+                          </div>
+                          <h3 className="font-heading text-sm sm:text-[15px] font-bold text-[#0F2544] truncate mt-0.5">
+                            {previewNb.title}
+                          </h3>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPreviewNb(null);
+                            setActivePresetKey(null);
+                          }}
+                          title="Đóng xem trước"
+                          className="md:hidden p-1.5 rounded-lg text-[#64748B] hover:text-[#0F2544] hover:bg-slate-100 transition"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F4F7FB] border border-slate-200/80 overflow-x-auto max-w-full">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewTab("cornell")}
+                            className={`whitespace-nowrap px-2.5 py-1.5 rounded-lg font-heading text-xs font-semibold transition ${
+                              previewTab === "cornell"
+                                ? "bg-[#0F2544] text-white shadow-xs"
+                                : "text-[#475569] hover:text-[#0F2544]"
+                            }`}
+                          >
+                            Đề cương Cornell
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPreviewTab("flashcard")}
+                            className={`whitespace-nowrap px-2.5 py-1.5 rounded-lg font-heading text-xs font-semibold transition ${
+                              previewTab === "flashcard"
+                                ? "bg-[#0F2544] text-white shadow-xs"
+                                : "text-[#475569] hover:text-[#0F2544]"
+                            }`}
+                          >
+                            Flashcard FSRS
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPreviewTab("rag")}
+                            className={`whitespace-nowrap px-2.5 py-1.5 rounded-lg font-heading text-xs font-semibold transition ${
+                              previewTab === "rag"
+                                ? "bg-[#0F2544] text-white shadow-xs"
+                                : "text-[#475569] hover:text-[#0F2544]"
+                            }`}
+                          >
+                            Trích dẫn RAG
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => goToWorkspace(role, previewNb)}
+                          className="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F2544] hover:bg-[#1E3A5F] text-white font-heading text-xs font-semibold transition"
+                        >
+                          <span>Mở trọn bộ</span>
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPreviewNb(null);
+                            setActivePresetKey(null);
+                          }}
+                          title="Thu gọn khung xem trước"
+                          className="hidden md:inline-flex p-1.5 rounded-lg text-[#64748B] hover:text-[#0F2544] hover:bg-slate-100 transition"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
-                    <div className="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3 space-y-1">
-                      <div className="font-heading font-bold text-[#0891B2]">2. Flashcard FSRS</div>
-                      <p className="text-[#475569] line-clamp-2">{previewNb.flashcards[0]?.front}</p>
-                    </div>
-                    <div className="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3 space-y-1">
-                      <div className="font-heading font-bold text-[#6D28D9]">3. Quiz Bloom</div>
-                      <p className="text-[#475569] line-clamp-2">{previewNb.quiz[0]?.question}</p>
-                    </div>
-                    <div className="rounded-xl bg-[#F8FAFD] border border-slate-200/80 p-3 space-y-1">
-                      <div className="font-heading font-bold text-[#0F2544]">4. Slide .pptx</div>
-                      <p className="text-[#475569] line-clamp-2">{previewNb.slideDeck.title}</p>
-                    </div>
+
+                    {/* TAB 1: CORNELL OUTLINE */}
+                    {previewTab === "cornell" && (
+                      <div className="space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <p className="text-[#475569]">
+                            Cấu trúc <strong className="text-[#0F2544]">Cornell 2 cột</strong> giúp tự đặt câu hỏi gợi mở và chủ động dò bài trước kỳ thi.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCornellMaskNotes((v) => !v);
+                              setRevealedCornellIds([]);
+                            }}
+                            className={`whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-heading text-[11px] font-semibold transition ${
+                              cornellMaskNotes
+                                ? "border-[#7C3AED] bg-[#F3EEFF] text-[#6D28D9]"
+                                : "border-slate-200 bg-[#F8FAFD] text-[#1E3A5F] hover:border-[#1E3A5F]"
+                            }`}
+                          >
+                            {cornellMaskNotes ? (
+                              <>
+                                <Eye className="h-3.5 w-3.5" />
+                                <span>Hiện lại toàn bộ ghi chép</span>
+                              </>
+                            ) : (
+                              <>
+                                <EyeOff className="h-3.5 w-3.5" />
+                                <span>Thử che ghi chép để tự dò bài</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+
+                        <div className="rounded-xl border border-slate-200 overflow-hidden divide-y divide-slate-200">
+                          <div className="hidden sm:grid sm:grid-cols-12 bg-[#F4F7FB] text-[11px] font-heading font-bold text-[#1E3A5F]">
+                            <div className="col-span-4 px-3.5 py-2 border-r border-slate-200">
+                              Câu hỏi gợi mở (Cue)
+                            </div>
+                            <div className="col-span-8 px-3.5 py-2">
+                              Ghi chép &amp; Luận điểm cốt lõi (Notes)
+                            </div>
+                          </div>
+
+                          {previewNb.outline.sections.map((sec) => {
+                            const isMasked =
+                              cornellMaskNotes && !revealedCornellIds.includes(sec.id);
+                            const isSource = sec.sourceType === "source";
+
+                            return (
+                              <div
+                                key={sec.id}
+                                className="grid grid-cols-1 sm:grid-cols-12 bg-white text-xs"
+                              >
+                                <div className="sm:col-span-4 p-3 sm:border-r border-slate-100 bg-[#FAFBFD] space-y-2">
+                                  <p className="font-heading font-semibold text-[#0F2544] leading-snug">
+                                    {sec.cue}
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const matchIdx = ragClaims.findIndex(
+                                        (c) => c.id === sec.id
+                                      );
+                                      if (matchIdx >= 0) setSelectedRagIdx(matchIdx);
+                                      setPreviewTab("rag");
+                                    }}
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono-badge text-[10px] font-semibold transition ${
+                                      isSource
+                                        ? "bg-[#ECFEFF] text-[#0E7490] hover:bg-[#CFFAFE]"
+                                        : "bg-[#F3EEFF] text-[#6D28D9] hover:bg-[#EDE9FE]"
+                                    }`}
+                                  >
+                                    <span>[{sec.citation}]</span>
+                                    <span className="underline">Đối chiếu</span>
+                                  </button>
+                                </div>
+
+                                <div className="sm:col-span-8 p-3 space-y-1.5 relative">
+                                  <div className="font-heading font-bold text-[#0F2544]">
+                                    {sec.heading}
+                                  </div>
+                                  {isMasked ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setRevealedCornellIds((prev) => [...prev, sec.id])
+                                      }
+                                      className="w-full py-3 px-3 rounded-lg border border-dashed border-[#C4B5FD] bg-[#F3EEFF]/50 text-[#6D28D9] font-heading text-xs font-semibold hover:bg-[#F3EEFF] transition text-center"
+                                    >
+                                      Hãy tự nhẩm câu trả lời từ cột trái • Bấm để mở đáp án
+                                    </button>
+                                  ) : (
+                                    <>
+                                      <p className="text-[#475569] leading-relaxed">
+                                        {sec.content}
+                                      </p>
+                                      <ul className="space-y-1 pt-0.5 text-[#334155]">
+                                        {sec.keyPoints.map((kp, i) => (
+                                          <li key={i} className="flex items-start gap-1.5">
+                                            <span className="h-1.5 w-1.5 rounded-full bg-[#0891B2] mt-1.5 shrink-0" />
+                                            <span>{kp}</span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* TAB 2: FLASHCARD FSRS */}
+                    {previewTab === "flashcard" && currentCard && (
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono-badge text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[#EEF4FB] text-[#1E3A5F]">
+                              Thẻ {miniCardIdx + 1} / {previewNb.flashcards.length}
+                            </span>
+                            <span className="text-[#64748B]">
+                              Bấm trực tiếp vào thẻ để lật Mặt trước ↔ Mặt sau
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-1.5">
+                            {currentCard.hint && (
+                              <button
+                                type="button"
+                                onClick={() => setMiniShowHint((v) => !v)}
+                                className="whitespace-nowrap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-[#F8FAFD] hover:border-[#1E3A5F] text-[11px] font-heading font-semibold text-[#1E3A5F] transition"
+                              >
+                                <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
+                                <span>{miniShowHint ? "Ẩn gợi ý" : "Gợi ý"}</span>
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMiniCardIdx((prev) =>
+                                  prev === 0
+                                    ? previewNb.flashcards.length - 1
+                                    : prev - 1
+                                );
+                                setMiniCardFlipped(false);
+                                setMiniShowHint(false);
+                              }}
+                              className="p-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-[#1E3A5F]"
+                              title="Thẻ trước"
+                            >
+                              <ChevronLeft className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMiniCardIdx(
+                                  (prev) => (prev + 1) % previewNb.flashcards.length
+                                );
+                                setMiniCardFlipped(false);
+                                setMiniShowHint(false);
+                              }}
+                              className="p-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-[#1E3A5F]"
+                              title="Thẻ tiếp theo"
+                            >
+                              <ChevronRight className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setMiniCardFlipped((v) => !v)}
+                          className={`w-full text-left rounded-xl border p-4 sm:p-5 transition-all cursor-pointer ${
+                            miniCardFlipped
+                              ? "bg-[#0F2544] border-[#0F2544] text-white"
+                              : "bg-[#F8FAFD] border-slate-200 hover:border-[#1E3A5F] text-[#0F2544]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-2">
+                            <span
+                              className={`font-mono-badge text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                                miniCardFlipped
+                                  ? "bg-white/15 text-[#22D3EE]"
+                                  : "bg-[#ECFEFF] text-[#0E7490]"
+                              }`}
+                            >
+                              {miniCardFlipped ? "Mặt sau • Đáp án" : "Mặt trước • Câu hỏi"}
+                            </span>
+                            <span
+                              className={`inline-flex items-center gap-1 text-[11px] font-heading font-semibold ${
+                                miniCardFlipped ? "text-slate-300" : "text-[#64748B]"
+                              }`}
+                            >
+                              <RotateCcw className="h-3.5 w-3.5" />
+                              <span>Bấm để lật thẻ</span>
+                            </span>
+                          </div>
+
+                          <p className="font-heading text-sm sm:text-base font-bold leading-relaxed">
+                            {miniCardFlipped ? currentCard.back : currentCard.front}
+                          </p>
+
+                          {!miniCardFlipped && miniShowHint && currentCard.hint && (
+                            <p className="mt-2.5 text-xs text-[#6D28D9] bg-[#F3EEFF] border border-[#DDD6FE] rounded-lg px-3 py-1.5">
+                              Gợi ý: {currentCard.hint}
+                            </p>
+                          )}
+
+                          {miniCardFlipped && currentCard.citation && (
+                            <div className="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between gap-2 text-[11px]">
+                              <span className="font-mono-badge text-[#22D3EE]">
+                                Nguồn: [{currentCard.citation}]
+                              </span>
+                              <span className="text-slate-300">
+                                Chọn mức độ nhớ bên dưới để FSRS tính lịch ôn
+                              </span>
+                            </div>
+                          )}
+                        </button>
+
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {[
+                            {
+                              label: "Quên",
+                              interval: "10 phút",
+                              cls: "border-rose-200 bg-rose-50/70 text-rose-800 hover:bg-rose-100",
+                            },
+                            {
+                              label: "Khó",
+                              interval: "1 ngày",
+                              cls: "border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100",
+                            },
+                            {
+                              label: "Tốt",
+                              interval: "4 ngày",
+                              cls: "border-[#A5F3FC] bg-[#ECFEFF] text-[#0E7490] hover:bg-[#CFFAFE]",
+                            },
+                            {
+                              label: "Dễ",
+                              interval: "7 ngày",
+                              cls: "border-[#DDD6FE] bg-[#F3EEFF] text-[#6D28D9] hover:bg-[#EDE9FE]",
+                            },
+                          ].map((btn) => (
+                            <button
+                              key={btn.label}
+                              type="button"
+                              onClick={() => handleMiniFsrsRate(btn.label, btn.interval)}
+                              className={`whitespace-nowrap px-3 py-2 rounded-xl border font-heading text-xs font-semibold transition flex items-center justify-between ${btn.cls}`}
+                            >
+                              <span>{btn.label}</span>
+                              <span className="font-mono-badge text-[11px] opacity-85">
+                                {btn.interval}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+
+                        {miniFsrsFeedback && (
+                          <div className="flex items-center gap-2 text-xs font-medium text-[#0E7490] bg-[#ECFEFF] border border-[#A5F3FC] rounded-xl px-3 py-2">
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0891B2]" />
+                            <span>{miniFsrsFeedback}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* TAB 3: RAG CITATION VERIFIER */}
+                    {previewTab === "rag" && activeClaim && (
+                      <div className="space-y-2.5">
+                        <p className="text-xs text-[#475569]">
+                          Bấm chọn từng luận điểm AI bên trái để <strong className="text-[#0F2544]">đối chiếu trực tiếp với đoạn trích tài liệu gốc</strong> bên phải — kiểm chứng chống ảo giác trong 1 giây.
+                        </p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                          {/* Left: AI Claims */}
+                          <div className="md:col-span-5 space-y-2">
+                            {ragClaims.map((item, idx) => {
+                              const selected = idx === selectedRagIdx;
+                              return (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  onClick={() => setSelectedRagIdx(idx)}
+                                  className={`w-full text-left rounded-xl border p-3 transition space-y-1.5 ${
+                                    selected
+                                      ? "border-[#0F2544] bg-[#EEF4FB] shadow-xs"
+                                      : "border-slate-200 bg-white hover:border-slate-300"
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span
+                                      className={`font-mono-badge text-[10px] font-semibold px-2 py-0.5 rounded-md ${
+                                        item.isEnrichment
+                                          ? "bg-[#F3EEFF] text-[#6D28D9]"
+                                          : "bg-[#ECFEFF] text-[#0E7490]"
+                                      }`}
+                                    >
+                                      [{item.citation}]
+                                    </span>
+                                    {selected && (
+                                      <span className="text-[10px] font-heading font-bold text-[#0F2544]">
+                                        Đang đối chiếu →
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="font-heading text-xs font-bold text-[#0F2544] line-clamp-1">
+                                    {item.title}
+                                  </div>
+                                  <p className="text-[11px] text-[#475569] line-clamp-2 leading-relaxed">
+                                    {item.claim}
+                                  </p>
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {/* Right: Original Source Passage */}
+                          <div className="md:col-span-7 rounded-xl border border-slate-200 bg-[#F8FAFD] p-3.5 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                              <span className="font-heading text-xs font-bold text-[#0F2544]">
+                                Văn bản trích xuất từ {previewNb.sourceName}
+                              </span>
+                              <span className="font-mono-badge text-[10px] font-semibold text-[#0891B2]">
+                                Zero-Hallucination RAG
+                              </span>
+                            </div>
+
+                            {activeClaim.isEnrichment && (
+                              <div className="rounded-xl border border-[#DDD6FE] bg-[#F3EEFF] p-3 text-xs space-y-1">
+                                <div className="font-heading font-bold text-[#6D28D9]">
+                                  [Lumi Mở rộng] — Tri thức liên hệ thực tiễn được tách bạch
+                                </div>
+                                <p className="text-[#4C1D95] leading-relaxed">
+                                  Mục này không nằm trong trang gốc mà được AI bổ sung để mở rộng ví dụ thực tế Việt Nam, luôn gắn nhãn riêng để người học không nhầm với nội dung thi trong giáo trình.
+                                </p>
+                              </div>
+                            )}
+
+                            <div className="space-y-2">
+                              {sourceSegments.map((seg) => {
+                                const isMatched =
+                                  !activeClaim.isEnrichment &&
+                                  activeClaim.citation.includes(seg.tag);
+
+                                return (
+                                  <div
+                                    key={seg.tag}
+                                    className={`rounded-xl border p-2.5 text-xs transition-all ${
+                                      isMatched
+                                        ? "border-[#0891B2] bg-[#ECFEFF]/90 text-[#0F2544] ring-1 ring-[#0891B2]/30"
+                                        : "border-slate-200/70 bg-white/70 text-[#64748B]"
+                                    }`}
+                                  >
+                                    <div className="flex items-center justify-between gap-2 mb-1">
+                                      <span
+                                        className={`font-mono-badge text-[10px] font-bold px-2 py-0.5 rounded ${
+                                          isMatched
+                                            ? "bg-[#0F2544] text-[#22D3EE]"
+                                            : "bg-slate-100 text-[#475569]"
+                                        }`}
+                                      >
+                                        [{seg.tag}]
+                                      </span>
+                                      {isMatched && (
+                                        <span className="inline-flex items-center gap-1 font-heading text-[11px] font-bold text-[#0E7490]">
+                                          <CheckCircle2 className="h-3.5 w-3.5 text-[#0891B2]" />
+                                          <span>Khớp nguồn tài liệu gốc</span>
+                                        </span>
+                                      )}
+                                    </div>
+                                    <p className="leading-relaxed whitespace-pre-line">
+                                      {seg.body}
+                                    </p>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-              )}
+                );
+              })()}
             </div>
           </div>
 
           {/* Trust Stats Bar */}
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs font-medium text-[#64748B]">
+          <div className="pt-1 flex flex-wrap items-center justify-center gap-x-7 gap-y-1.5 text-xs font-medium text-[#64748B]">
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-[#0891B2]" />
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#0891B2]" />
               Trích dẫn từng trang chống ảo giác AI
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-[#7C3AED]" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#7C3AED]" />
               Phân quyền riêng tư minh bạch cho 3 vai trò
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-4 w-4 text-[#1E3A5F]" />
+              <Clock className="h-3.5 w-3.5 text-[#1E3A5F]" />
               Tiết kiệm 70% thời gian tổng hợp &amp; soạn bài
             </span>
           </div>
