@@ -29,6 +29,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Lightbulb,
+  Info,
   X,
 } from "lucide-react";
 import { StudyNotebook, UserRole } from "@/types/luminote";
@@ -1199,8 +1200,8 @@ export default function LandingPage() {
       {/* =====================================================================
           5. AI LEARNING WORKFLOW ILLUSTRATION
          ===================================================================== */}
-      <section id="workflow" className="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full">
-        <div className="text-center max-w-2xl mx-auto mb-12 space-y-2.5">
+      <section id="workflow" className="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full space-y-10">
+        <div className="text-center max-w-2xl mx-auto space-y-2.5">
           <span className="font-mono-badge text-xs font-semibold uppercase tracking-wider text-[#0891B2]">
             Kiến trúc học tập thông minh
           </span>
@@ -1214,12 +1215,21 @@ export default function LandingPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 relative">
           {WORKFLOW_STEPS.map((w, idx) => (
-            <div key={w.step} className="lumi-card p-6 space-y-4 relative">
+            <div
+              key={w.step}
+              className={`lumi-card p-6 space-y-4 relative ${
+                w.step === "02" ? "ring-1 ring-[#7C3AED]/35 border-[#DDD6FE]" : ""
+              }`}
+            >
               <div className="flex items-center justify-between">
                 <div className={`h-11 w-11 rounded-xl border flex items-center justify-center ${w.accent}`}>
                   {w.icon}
                 </div>
-                <span className="font-mono-badge text-xs font-bold text-[#94A3B8]">
+                <span
+                  className={`font-mono-badge text-xs font-bold ${
+                    w.step === "02" ? "text-[#6D28D9]" : "text-[#94A3B8]"
+                  }`}
+                >
                   BƯỚC {w.step}
                 </span>
               </div>
@@ -1234,6 +1244,136 @@ export default function LandingPage() {
               )}
             </div>
           ))}
+        </div>
+
+        {/* Step 02 Spotlight: Side-by-Side Text + Real UI Mockup Card */}
+        <div className="rounded-2xl bg-white border border-slate-200/90 p-6 sm:p-8 lg:p-10 shadow-xs">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left Text Column */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F3EEFF] border border-[#DDD6FE] font-mono-badge text-xs font-semibold text-[#6D28D9]">
+                <BrainCircuit className="h-3.5 w-3.5" />
+                <span>BƯỚC 02 • PHÂN TÍCH &amp; TRÍCH DẪN RAG</span>
+              </div>
+
+              <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-[#0F2544] leading-snug">
+                Chống ảo giác AI bằng hệ thống huy hiệu nguồn kép minh bạch
+              </h3>
+
+              <p className="text-sm text-[#475569] leading-relaxed">
+                Khi ôn thi, nỗi lo lớn nhất là AI trộn lẫn kiến thức ngoài lề vào nội dung giáo trình. LumiNote giải quyết triệt để bằng cơ chế gắn nhãn phân tầng trực quan trên từng đoạn tóm tắt:
+              </p>
+
+              <ul className="space-y-2.5 text-xs sm:text-sm text-[#334155]">
+                <li className="flex items-start gap-2.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                  <span>
+                    <strong className="text-[#0F2544]">Huy hiệu Xanh lá:</strong> Khẳng định kiến thức trích xuất chuẩn xác từ trang tài liệu gốc của bạn.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#7C3AED] mt-1.5 shrink-0" />
+                  <span>
+                    <strong className="text-[#0F2544]">Huy hiệu Tím:</strong> Tách riêng phần liên hệ thực tế do AI mở rộng để hiểu sâu mà không nhầm khi làm bài thi.
+                  </span>
+                </li>
+              </ul>
+
+              <p className="font-mono-badge text-[11px] text-[#64748B] pt-1">
+                💡 Di chuột vào 2 huy hiệu bên cạnh để xem giải thích chi tiết.
+              </p>
+            </div>
+
+            {/* Right UI Mockup Card */}
+            <div className="lg:col-span-7">
+              <div className="rounded-2xl border border-slate-200 bg-[#F8FAFD] p-4 sm:p-5 shadow-sm overflow-visible">
+                {/* Mockup Window Top Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-200/80">
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                    </div>
+                    <span className="font-mono-badge text-xs font-semibold text-[#0F2544] ml-1">
+                      Giao_trinh_Kinh_te_vi_mo.pdf
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 font-mono-badge text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                    <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                    Đã kiểm chứng RAG
+                  </span>
+                </div>
+
+                {/* Sample Study Passage with Contrast Badges & Hover Tooltips */}
+                <div className="rounded-xl bg-white border border-slate-200/90 p-4 sm:p-5 space-y-4 overflow-visible">
+                  <div className="font-heading text-sm sm:text-base font-bold text-[#0F2544]">
+                    Chương 4: Cơ chế Lạm phát Chi phí đẩy (Cost-Push Inflation)
+                  </div>
+
+                  {/* Source-backed Paragraph with Green Badge & Tooltip */}
+                  <div className="rounded-xl bg-emerald-50/45 border border-emerald-200/80 p-3.5 space-y-2 overflow-visible">
+                    <div className="relative inline-block group">
+                      <span
+                        tabIndex={0}
+                        className="cursor-help inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 font-mono-badge text-[11px] font-bold shadow-2xs transition hover:bg-emerald-200/80 focus:outline-none"
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                        <span>[Từ tài liệu gốc • Trang 14]</span>
+                        <Info className="h-3 w-3 text-emerald-700 opacity-80" />
+                      </span>
+
+                      {/* Hover Tooltip */}
+                      <div
+                        role="tooltip"
+                        className="pointer-events-none invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-150 absolute left-0 bottom-full mb-2.5 w-64 sm:w-72 z-30 rounded-xl bg-[#0F2544] text-white p-3 text-xs leading-relaxed shadow-lg"
+                      >
+                        <div className="font-heading font-bold text-emerald-300 mb-0.5">
+                          Trích xuất nguyên bản • Trang 14
+                        </div>
+                        Nội dung được đối chiếu trực tiếp từ đoạn 2, trang 14 của tài liệu bạn tải lên. Bấm vào để mở trang gốc kiểm chứng — đảm bảo 0% ảo giác AI.
+                        <span className="absolute left-5 top-full border-[6px] border-transparent border-t-[#0F2544]" />
+                      </div>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-[#1E293B] leading-relaxed">
+                      Lạm phát chi phí đẩy xảy ra khi chi phí sản xuất đầu vào (nguyên liệu, năng lượng, tiền lương) tăng lên, làm đường tổng cung ngắn hạn dịch chuyển sang trái khiến mức giá chung tăng trong khi sản lượng sụt giảm.
+                    </p>
+                  </div>
+
+                  {/* AI Enrichment Paragraph with Purple Badge & Tooltip */}
+                  <div className="rounded-xl bg-[#F3EEFF]/55 border border-[#DDD6FE] p-3.5 space-y-2 overflow-visible">
+                    <div className="relative inline-block group">
+                      <span
+                        tabIndex={0}
+                        className="cursor-help inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F3EEFF] text-[#6D28D9] border border-[#C4B5FD] font-mono-badge text-[11px] font-bold shadow-2xs transition hover:bg-[#EDE9FE] focus:outline-none"
+                      >
+                        <Sparkles className="h-3 w-3 text-[#7C3AED]" />
+                        <span>[Lumi Mở rộng • Ví dụ thực tế]</span>
+                        <Info className="h-3 w-3 text-[#6D28D9] opacity-80" />
+                      </span>
+
+                      {/* Hover Tooltip */}
+                      <div
+                        role="tooltip"
+                        className="pointer-events-none invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-150 absolute left-0 bottom-full mb-2.5 w-64 sm:w-72 z-30 rounded-xl bg-[#0F2544] text-white p-3 text-xs leading-relaxed shadow-lg"
+                      >
+                        <div className="font-heading font-bold text-[#C4B5FD] mb-0.5">
+                          Tri thức bổ trợ thực tiễn từ AI
+                        </div>
+                        Ví dụ liên hệ đời sống do LumiNote gợi mở thêm để bạn dễ hiểu bài. Được đóng khung màu tím tách biệt để không nhầm với định nghĩa trong sách giáo khoa.
+                        <span className="absolute left-5 top-full border-[6px] border-transparent border-t-[#0F2544]" />
+                      </div>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-[#334155] leading-relaxed">
+                      Khi giá xăng dầu và cước vận tải biển tăng đột biến, chi phí vận chuyển nông sản từ vùng trồng đến siêu thị đội lên, kéo theo giá bán lẻ thực phẩm tăng dù nhu cầu tiêu dùng không đổi.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
