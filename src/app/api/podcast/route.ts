@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
       try {
         const scriptRes = await ai.models.generateContent({
           model: m,
-          contents: `Hãy viết một kịch bản Podcast ngắn (6 lượt thoại, tổng khoảng 140–180 từ) giữa 2 MC trẻ Việt Nam là "Minh Anh" (nữ, năng động, hay đặt câu hỏi gần gũi) và "Hoàng Nam" (nam, ấm áp, giải thích dễ hiểu bằng ví dụ đời thường).
+          contents: `Hãy viết một kịch bản Podcast súc tích (4 đến 5 lượt thoại, tổng khoảng 90–120 từ để tạo âm thanh nhanh dưới 40 giây) giữa 2 MC trẻ Việt Nam là "Minh Anh" (nữ, năng động) và "Hoàng Nam" (nam, ấm áp, giải thích dễ hiểu bằng ví dụ đời thường).
 Quy tắc:
 - Văn phong nói tự nhiên như hai người bạn đang trò chuyện (dùng từ nối tự nhiên như "À đúng rồi", "Nghe hay ghê", "Nói dễ hiểu hơn đi"), TUYỆT ĐỐI không đọc văn viết khô khan.
 - Không dùng ký tự đặc biệt như *, #, [], emoji trong lời thoại để giọng đọc mượt mà nhất.

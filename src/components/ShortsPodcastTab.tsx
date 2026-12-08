@@ -79,6 +79,7 @@ export function ShortsPodcastTab({
   const [transcript, setTranscript] = useState<TranscriptLine[]>(defaultTranscript);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
+  const [readyNotice, setReadyNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [playing, setPlaying] = useState(false);
@@ -116,6 +117,7 @@ export function ShortsPodcastTab({
   const generateNaturalPodcast = async () => {
     setGenerating(true);
     setError(null);
+    setReadyNotice(null);
     try {
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
@@ -157,13 +159,25 @@ export function ShortsPodcastTab({
       });
       setCurrentTime(0);
 
-      // Auto-play smoothly right after synthesis completes
+      // Thử tự động phát; nếu trình duyệt chặn Autoplay thì hiện thông báo rõ ràng để bấm Phát ngay
       setTimeout(() => {
-        if (audioRef.current) {
-          audioRef.current.playbackRate = speed;
-          audioRef.current.play().then(() => setPlaying(true)).catch(() => {});
-        }
-      }, 120);
+        const el = audioRef.current;
+        if (!el) return;
+        el.src = url;
+        el.load();
+        el.playbackRate = speed;
+        el.play()
+          .then(() => {
+            setPlaying(true);
+            setReadyNotice(null);
+          })
+          .catch(() => {
+            setPlaying(false);
+            setReadyNotice(
+              "Đã thu âm xong Podcast 2 MC! Bấm nút 'Phát ngay' bên dưới (hoặc thanh loa) để nghe nhé."
+            );
+          });
+      }, 150);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Đã xảy ra lỗi khi tạo Podcast.");
     } finally {
@@ -178,12 +192,17 @@ export function ShortsPodcastTab({
     }
     const el = audioRef.current;
     if (!el) return;
+    setReadyNotice(null);
     if (playing) {
       el.pause();
       setPlaying(false);
     } else {
       el.playbackRate = speed;
-      el.play().then(() => setPlaying(true)).catch(() => {});
+      el.play()
+        .then(() => setPlaying(true))
+        .catch(() => {
+          setError("Trình duyệt đang chặn phát âm thanh. Hãy bấm trực tiếp vào nút Play trên thanh loa bên dưới.");
+        });
     }
   };
 
@@ -227,16 +246,6 @@ export function ShortsPodcastTab({
 
       {/* RIGHT: Real Gemini Neural 2-MC Vietnamese Podcast Studio */}
       <div className="lg:col-span-7 lumi-card overflow-hidden">
-        {audioUrl && (
-          <audio
-            ref={audioRef}
-            src={audioUrl}
-            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-            onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
-            onEnded={() => setPlaying(false)}
-          />
-        )}
-
         {/* Studio Player Header */}
         <div className="p-6 sm:p-7 bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0F766E] text-white space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -386,6 +395,28 @@ export function ShortsPodcastTab({
               {audioUrl ? "Audio WAV 24kHz" : "2 giọng Neural thật"}
             </span>
           </div>
+
+          {/* Real Native Audio Bar (Always visible once generated so user can play/adjust volume reliably on any browser) */}
+          <audio
+            ref={audioRef}
+            src={audioUrl || undefined}
+            controls={Boolean(audioUrl)}
+            onPlay={() => {
+              setPlaying(true);
+              setReadyNotice(null);
+            }}
+            onPause={() => setPlaying(false)}
+            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+            onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+            onEnded={() => setPlaying(false)}
+            className={audioUrl ? "w-full h-10 rounded-lg" : "hidden"}
+          />
+
+          {readyNotice && (
+            <div className="rounded-xl bg-amber-400/20 border border-amber-300/40 p-3 text-xs font-semibold text-amber-100">
+              {readyNotice}
+            </div>
+          )}
 
           {error && (
             <div className="flex items-start gap-2 rounded-xl bg-rose-500/20 border border-rose-300/40 p-3 text-xs text-rose-100">
