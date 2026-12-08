@@ -17,6 +17,10 @@ import {
   ArrowLeft,
   PanelLeftClose,
   PanelLeftOpen,
+  Timer,
+  Play,
+  Pause,
+  RotateCcw,
 } from "lucide-react";
 import {
   ChatMessage,
@@ -64,6 +68,16 @@ export default function WorkspacePage() {
   const [customApiKey, setCustomApiKey] = useState("");
   const [serverHasKey, setServerHasKey] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [pomoSeconds, setPomoSeconds] = useState(25 * 60);
+  const [pomoRunning, setPomoRunning] = useState(false);
+
+  useEffect(() => {
+    if (!pomoRunning) return;
+    const t = setInterval(() => {
+      setPomoSeconds((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [pomoRunning]);
 
   useEffect(() => {
     const loaded = loadNotebooks();
@@ -411,6 +425,55 @@ export default function WorkspacePage() {
                 })}
               </div>
             </div>
+
+            {role === "student" && (
+              <div
+                className="rounded-xl border p-3.5 space-y-2.5"
+                style={{
+                  backgroundColor: "var(--lumi-card-muted)",
+                  borderColor: "var(--lumi-border)",
+                }}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-heading text-xs font-bold lumi-heading flex items-center gap-1.5">
+                    <Timer className="h-3.5 w-3.5 text-[#0891B2]" />
+                    Pomodoro 25p
+                  </span>
+                  <span className="font-mono-badge text-sm font-extrabold text-[#0891B2]">
+                    {String(Math.floor(pomoSeconds / 60)).padStart(2, "0")}:
+                    {String(pomoSeconds % 60).padStart(2, "0")}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setPomoRunning((r) => !r)}
+                    className="flex-1 py-1.5 rounded-lg bg-[#0F2544] hover:bg-[#1E3A5F] text-white font-heading text-xs font-semibold inline-flex items-center justify-center gap-1 transition"
+                  >
+                    {pomoRunning ? (
+                      <>
+                        <Pause className="h-3.5 w-3.5" /> Tạm dừng
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-3.5 w-3.5" /> Bắt đầu
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPomoRunning(false);
+                      setPomoSeconds(25 * 60);
+                    }}
+                    className="p-1.5 rounded-lg border lumi-card"
+                    title="Đặt lại 25:00"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5 lumi-muted" />
+                  </button>
+                </div>
+              </div>
+            )}
           </aside>
         )}
 

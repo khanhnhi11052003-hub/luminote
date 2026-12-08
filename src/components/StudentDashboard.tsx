@@ -17,6 +17,12 @@ import {
   ArrowRight,
   Trash2,
   Award,
+  Swords,
+  Users,
+  Trophy,
+  Copy,
+  Check,
+  X,
 } from "lucide-react";
 import { ChatMessage, Flashcard, StudyNotebook } from "@/types/luminote";
 import { OutlineView } from "@/components/OutlineView";
@@ -62,6 +68,10 @@ export function StudentDashboard({
   const [section, setSection] = useState<StudentSection>("overview");
   const [lessonTab, setLessonTab] = useState<LessonSubTab>("outline");
   const [showCram, setShowCram] = useState(false);
+  const [arenaOpen, setArenaOpen] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  const roomCode = `LUMI-${activeNotebook.id.slice(-4).toUpperCase()}`;
 
   const totalCardsReviewed = notebooks.reduce(
     (sum, n) => sum + (n.stats.cardsReviewed || 0),
@@ -521,11 +531,19 @@ export function StudentDashboard({
         )}
 
         {/* =================================================================
-            5. AI QUIZZES (+ Cram Mode toggle)
+            5. AI QUIZZES (+ Study Arena + Cram Mode)
            ================================================================= */}
         {section === "quizzes" && (
           <div className="space-y-5">
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setArenaOpen(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F3EEFF] hover:bg-[#E9D5FF]/70 border border-[#DDD6FE] text-[#6D28D9] font-heading text-xs font-bold transition"
+              >
+                <Swords className="h-4 w-4" />
+                Vào Đấu trường Quiz cùng bạn bè
+              </button>
               <button
                 type="button"
                 onClick={() => setShowCram((v) => !v)}
@@ -537,7 +555,7 @@ export function StudentDashboard({
               >
                 {showCram
                   ? "← Quay lại bài Quiz trắc nghiệm"
-                  : "Mở Lộ trình ôn thi ngược (Cram Mode)"}
+                  : "Lộ trình ôn thi ngược (Cram Mode)"}
               </button>
             </div>
 
@@ -549,6 +567,79 @@ export function StudentDashboard({
                 notebook={activeNotebook}
                 onCompleteQuiz={onCompleteQuiz}
               />
+            )}
+
+            {arenaOpen && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F2544]/55 backdrop-blur-sm p-4">
+                <div className="w-full max-w-md rounded-2xl bg-white text-[#1E293B] border border-slate-200 shadow-2xl overflow-hidden">
+                  <div className="px-5 py-4 bg-[#0F2544] text-white flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <Swords className="h-5 w-5 text-[#22D3EE]" />
+                      <h3 className="font-heading text-base font-extrabold">
+                        Đấu trường Quiz (Study Arena)
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setArenaOpen(false)}
+                      className="p-1 rounded-lg hover:bg-white/15"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+                  <div className="p-5 space-y-4">
+                    <div className="rounded-xl bg-[#F4F7FB] border border-slate-200 p-3.5 flex items-center justify-between">
+                      <div>
+                        <div className="text-[11px] font-bold uppercase text-[#64748B]">
+                          Mã phòng đấu nhóm
+                        </div>
+                        <div className="font-mono-badge text-lg font-extrabold text-[#0891B2]">
+                          {roomCode}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(roomCode).catch(() => {});
+                          setCopiedCode(true);
+                          setTimeout(() => setCopiedCode(false), 1500);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#0F2544] text-xs font-heading font-bold text-[#0F2544]"
+                      >
+                        {copiedCode ? <Check className="h-3.5 w-3.5 text-[#0891B2]" /> : <Copy className="h-3.5 w-3.5" />}
+                        {copiedCode ? "Đã chép" : "Mời bạn bè"}
+                      </button>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5 text-xs font-heading font-bold text-[#0F2544]">
+                        <Users className="h-4 w-4 text-[#7C3AED]" />
+                        Bảng xếp hạng trực tiếp
+                      </div>
+                      {[
+                        { name: "Khánh Nhi (Bạn)", score: 920, badge: "🥇" },
+                        { name: "Hoàng Nam", score: 860, badge: "🥈" },
+                        { name: "Thảo Vy", score: 790, badge: "🥉" },
+                      ].map((player, idx) => (
+                        <div key={idx} className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#F8FAFD] border border-slate-100 text-sm">
+                          <span className="font-heading font-semibold text-[#0F2544]">{player.badge} {player.name}</span>
+                          <span className="font-mono-badge font-bold text-[#0891B2]">{player.score} pts</span>
+                        </div>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setArenaOpen(false);
+                        setShowCram(false);
+                      }}
+                      className="w-full py-3 rounded-xl bg-[#0F2544] hover:bg-[#1E3A5F] text-white font-heading text-sm font-bold flex items-center justify-center gap-2 transition"
+                    >
+                      <Trophy className="h-4 w-4 text-[#22D3EE]" />
+                      Làm Quiz tính điểm ngay
+                    </button>
+                  </div>
+                </div>
+              </div>
             )}
           </div>
         )}
