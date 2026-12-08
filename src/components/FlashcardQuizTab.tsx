@@ -170,7 +170,7 @@ export function FlashcardQuizTab({
                   Bảng xếp hạng trực tiếp ({notebook.title})
                 </div>
                 {[
-                  { name: "Minh Anh (Bạn)", score: 920, badge: "🥇" },
+                  { name: "Khánh Nhi (Bạn)", score: 920, badge: "🥇" },
                   { name: "Hoàng Nam", score: 860, badge: "🥈" },
                   { name: "Thảo Vy", score: 790, badge: "🥉" },
                 ].map((player, idx) => (

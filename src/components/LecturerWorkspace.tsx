@@ -107,7 +107,7 @@ const SAMPLE_HEATMAP = [
 const SAMPLE_ORAL_DEFENSES = [
   {
     id: "od_1",
-    studentName: "Nguyễn Minh Anh",
+    studentName: "Nguyễn Khánh Nhi",
     studentId: "SV2026014",
     essayTitle: "Phân tích mô hình VMI tại chuỗi bán lẻ FMCG Việt Nam",
     submittedAt: "Hôm nay, 14:20",

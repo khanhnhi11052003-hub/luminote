@@ -50,7 +50,7 @@ interface LinkedStudent {
 const LINKED_STUDENTS: LinkedStudent[] = [
   {
     id: "st_minh_anh",
-    name: "Nguyễn Minh Anh",
+    name: "Nguyễn Khánh Nhi",
     grade: "Lớp 11A2 • THPT Chu Văn An",
     level: "k12",
     authorizationLabel: "Đã cấp quyền đồng hành đầy đủ (Khối Phổ thông)",
@@ -77,7 +77,7 @@ const LINKED_STUDENTS: LinkedStudent[] = [
       gentleReview: "Phần 'Xác suất cơ bản' còn hay nhầm công thức (Lumi đã xếp lịch ôn lại vào thứ 4).",
     },
     notifications: [
-      { id: "n1", title: "Minh Anh vừa đạt chuỗi 5 ngày ôn tập đều đặn", time: "Hôm nay, 20:15", type: "info" },
+      { id: "n1", title: "Khánh Nhi vừa đạt chuỗi 5 ngày ôn tập đều đặn", time: "Hôm nay, 20:15", type: "info" },
       { id: "n2", title: "Lưu ý sức khỏe: Thứ 6 con học đến 23:20 (hơi muộn)", time: "2 ngày trước", type: "alert" },
       { id: "n3", title: "Báo cáo tuần 3 dòng đã sẵn sàng (Web & Zalo OA)", time: "Chủ nhật", type: "info" },
     ],

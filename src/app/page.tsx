@@ -75,7 +75,7 @@ const TESTIMONIALS = [
   {
     quote:
       "Trước mùa thi mình phải mở cùng lúc 4 ứng dụng. Với LumiNote, mình tải 3 file slide lên là có ngay đề cương Cornell kèm trích dẫn trang gốc và bộ thẻ FSRS ôn mỗi tối.",
-    name: "Nguyễn Minh Anh",
+    name: "Nguyễn Khánh Nhi",
     role: "Sinh viên năm 3 • Kinh tế Đối ngoại",
     badge: "Sinh viên",
     badgeCls: "bg-[#ECFEFF] text-[#0E7490]",

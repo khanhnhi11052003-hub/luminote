@@ -5,7 +5,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 export const maxDuration = 60;
 
 interface PodcastTurn {
-  speaker: "Minh Anh" | "Hoàng Nam";
+  speaker: "Khánh Nhi" | "Hoàng Nam";
   text: string;
 }
 
@@ -99,11 +99,11 @@ export async function POST(req: NextRequest) {
       try {
         const scriptRes = await ai.models.generateContent({
           model: m,
-          contents: `Hãy viết một kịch bản Podcast súc tích (4 đến 5 lượt thoại, tổng khoảng 90–120 từ để tạo âm thanh nhanh dưới 40 giây) giữa 2 MC trẻ Việt Nam là "Minh Anh" (nữ, năng động) và "Hoàng Nam" (nam, ấm áp, giải thích dễ hiểu bằng ví dụ đời thường).
+          contents: `Hãy viết một kịch bản Podcast súc tích (4 đến 5 lượt thoại, tổng khoảng 90–120 từ để tạo âm thanh nhanh dưới 40 giây) giữa 2 MC trẻ Việt Nam là "Khánh Nhi" (nữ, năng động) và "Hoàng Nam" (nam, ấm áp, giải thích dễ hiểu bằng ví dụ đời thường).
 Quy tắc:
 - Văn phong nói tự nhiên như hai người bạn đang trò chuyện (dùng từ nối tự nhiên như "À đúng rồi", "Nghe hay ghê", "Nói dễ hiểu hơn đi"), TUYỆT ĐỐI không đọc văn viết khô khan.
 - Không dùng ký tự đặc biệt như *, #, [], emoji trong lời thoại để giọng đọc mượt mà nhất.
-- Trả về DUY NHẤT JSON dạng mảng: [{"speaker": "Minh Anh", "text": "..."}, {"speaker": "Hoàng Nam", "text": "..."}]
+- Trả về DUY NHẤT JSON dạng mảng: [{"speaker": "Khánh Nhi", "text": "..."}, {"speaker": "Hoàng Nam", "text": "..."}]
 
 NỘI DUNG BÀI HỌC:
 ${sourceBrief}`,
@@ -116,10 +116,10 @@ ${sourceBrief}`,
             speaker:
               t.speaker === "Hoàng Nam"
                 ? "Hoàng Nam"
-                : t.speaker === "Minh Anh"
-                  ? "Minh Anh"
+                : t.speaker === "Khánh Nhi"
+                  ? "Khánh Nhi"
                   : idx % 2 === 0
-                    ? "Minh Anh"
+                    ? "Khánh Nhi"
                     : "Hoàng Nam",
             text: String(t.text || "").replace(/[*#_`~]/g, "").trim(),
           }));
@@ -133,15 +133,15 @@ ${sourceBrief}`,
     if (script.length === 0) {
       script = [
         {
-          speaker: "Minh Anh",
+          speaker: "Khánh Nhi",
           text: `Chào mừng các bạn đến với LumiCast! Hôm nay tụi mình cùng khám phá chủ đề ${title} theo cách thật dễ nhớ nhé Hoàng Nam.`,
         },
         {
           speaker: "Hoàng Nam",
-          text: `Chào Minh Anh và các bạn! Điểm hay nhất của bài này là: ${summary || "giúp mình hiểu bản chất vấn đề thay vì học thuộc lòng."}`,
+          text: `Chào Khánh Nhi và các bạn! Điểm hay nhất của bài này là: ${summary || "giúp mình hiểu bản chất vấn đề thay vì học thuộc lòng."}`,
         },
         {
-          speaker: "Minh Anh",
+          speaker: "Khánh Nhi",
           text: "Nghe ngắn gọn mà rõ ràng ghê! Các bạn hãy kết hợp ôn thêm thẻ Flashcard và thử giảng lại cho Lumi để nhớ sâu hơn nha.",
         },
       ];
@@ -161,7 +161,7 @@ ${sourceBrief}`,
           multiSpeakerVoiceConfig: {
             speakerVoiceConfigs: [
               {
-                speaker: "Minh Anh",
+                speaker: "Khánh Nhi",
                 voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } },
               },
               {

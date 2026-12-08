@@ -22,7 +22,7 @@ interface ShortsPodcastTabProps {
 }
 
 interface TranscriptLine {
-  speaker: "Minh Anh" | "Hoàng Nam";
+  speaker: "Khánh Nhi" | "Hoàng Nam";
   text: string;
 }
 
@@ -48,15 +48,15 @@ export function ShortsPodcastTab({
 
     return [
       {
-        speaker: "Minh Anh",
+        speaker: "Khánh Nhi",
         text: `Chào mừng các bạn đến với LumiCast! Hôm nay tụi mình cùng ôn nhanh bài "${notebook.title}" nha Hoàng Nam.`,
       },
       {
         speaker: "Hoàng Nam",
-        text: `Chào Minh Anh! Nghe tên chủ đề thấy hơi nhiều chữ đúng không, nhưng cốt lõi rất gọn: ${notebook.outline.summary}`,
+        text: `Chào Khánh Nhi! Nghe tên chủ đề thấy hơi nhiều chữ đúng không, nhưng cốt lõi rất gọn: ${notebook.outline.summary}`,
       },
       {
-        speaker: "Minh Anh",
+        speaker: "Khánh Nhi",
         text: s1
           ? `À đúng rồi! Phần đầu tiên mình cần nắm chắc là "${s1.heading}": ${s1.content}`
           : "Điểm quan trọng nhất là hiểu bản chất thay vì học thuộc lòng.",
@@ -68,7 +68,7 @@ export function ShortsPodcastTab({
           : "Hãy liên kết các ý chính lại thành sơ đồ tư duy để nhớ lâu hơn.",
       },
       {
-        speaker: "Minh Anh",
+        speaker: "Khánh Nhi",
         text: enrich
           ? `Và đây là ví dụ thực tế ở Việt Nam cực dễ nhớ: ${enrich.content}`
           : "Bấm nút Tạo Podcast AI ở trên để nghe 2 MC đọc tự nhiên bằng giọng Google Gemini Neural nhé!",
@@ -263,7 +263,7 @@ export function ShortsPodcastTab({
                   </span>
                 </div>
                 <p className="text-xs text-slate-300 mt-0.5">
-                  Minh Anh (Nữ) &amp; Hoàng Nam (Nam) • Đối thoại tự nhiên có cảm xúc
+                  Khánh Nhi (Nữ) &amp; Hoàng Nam (Nam) • Đối thoại tự nhiên có cảm xúc
                 </p>
               </div>
             </div>
@@ -450,7 +450,7 @@ export function ShortsPodcastTab({
               >
                 <span
                   className={`font-heading font-bold mr-2 ${
-                    line.speaker === "Minh Anh"
+                    line.speaker === "Khánh Nhi"
                       ? "text-[#0D9488]"
                       : "text-[#1D4ED8]"
                   }`}
