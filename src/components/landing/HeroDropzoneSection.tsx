@@ -3,6 +3,9 @@
 import React, { useRef, useState } from "react";
 import {
   ArrowRight,
+  Award,
+  Bell,
+  BookOpen,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -10,13 +13,21 @@ import {
   Eye,
   EyeOff,
   FileText,
+  GraduationCap,
+  HeartHandshake,
+  Layers,
+  LayoutDashboard,
   Lightbulb,
   Loader2,
+  MessageSquare,
   Presentation,
   RotateCcw,
+  Search,
   ShieldCheck,
   Sparkles,
   Upload,
+  User,
+  Users,
   X,
   Youtube,
 } from "lucide-react";
@@ -118,6 +129,7 @@ export function HeroDropzoneSection({
 }: HeroDropzoneSectionProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [showcaseRole, setShowcaseRole] = useState<UserRole>("student");
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
@@ -168,7 +180,7 @@ export function HeroDropzoneSection({
       setUploadError(
         err instanceof Error
           ? err.message
-          : "Không thể xử lý tài liệu. Vui lòng kiểm tra định dạng (.pdf, .docx, .txt, ảnh) và thử lại."
+          : "Không thể xử lý tài liệu. Vui lòng kiểm tra định dạng (.pdf, .docx, .pptx, .txt, ảnh) và thử lại."
       );
     } finally {
       setUploading(false);
@@ -195,29 +207,39 @@ export function HeroDropzoneSection({
   return (
     <section
       id="top"
-      className="pt-7 pb-10 sm:pt-9 sm:pb-12 px-4 sm:px-6 bg-white border-b border-[#E6E2F2]"
+      className="relative overflow-hidden pt-8 pb-12 sm:pt-11 sm:pb-16 px-4 sm:px-6 bg-white border-b border-[#E6E2F2]"
     >
-      <div className="max-w-4xl mx-auto text-center space-y-4">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F4F0FF] border border-[#DDD4FA] text-[11px] sm:text-xs font-heading font-semibold text-[#6C55C7]">
+      {/* Subtle SaaS Lavender Ambient Glow (SkillSync-inspired airy canvas) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[440px] opacity-70"
+        style={{
+          background:
+            "radial-gradient(60% 55% at 50% 18%, #EFEAFF 0%, rgba(244, 240, 255, 0.45) 52%, rgba(255, 255, 255, 0) 100%)",
+        }}
+      />
+
+      <div className="relative max-w-6xl mx-auto text-center space-y-5">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/90 border border-[#DDD4FA] text-[11px] sm:text-xs font-heading font-semibold text-[#6C55C7] shadow-2xs">
           <Sparkles className="h-3.5 w-3.5 shrink-0" />
           <span>
-            LumiNote – Thắp sáng tri thức • Kết nối Sinh viên – Giảng viên – Phụ huynh
+            LumiNote – Thắp sáng tri thức • Hệ sinh thái Sinh viên – Giảng viên – Phụ huynh
           </span>
         </div>
 
-        <h1 className="font-heading text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-[-0.025em] text-[#25233A] leading-[1.16] max-w-3xl mx-auto">
-          Tải tài liệu một lần.{" "}
+        <h1 className="font-heading text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-[-0.025em] text-[#25233A] leading-[1.15] max-w-3xl mx-auto">
+          Khai phóng tiềm năng học tập{" "}
           <span className="text-[#6C55C7] block sm:inline">
-            Sáng tỏ mọi kiến thức cùng AI.
+            cùng trí tuệ nhân tạo.
           </span>
         </h1>
 
         <p className="text-sm sm:text-[15px] text-[#585472] max-w-2xl mx-auto leading-relaxed line-clamp-2">
-          Biến PDF, Word, ảnh chụp bài giảng hay YouTube thành Đề cương Cornell,
-          <br className="hidden sm:inline" /> Flashcard FSRS, Quiz, Podcast 2 MC và Slide .pptx có trích dẫn chỉ trong vài giây.
+          Biến PDF, Word, PowerPoint, ảnh bài giảng hay YouTube thành Đề cương Cornell,
+          <br className="hidden sm:inline" /> Flashcard FSRS, Quiz, Lumi AI Tutor, Podcast 2 MC và Slide .pptx chỉ trong vài giây.
         </p>
 
-        {/* Interactive Dropzone */}
+        {/* Compact Action Dropzone + 3 Sample Material Triggers */}
         <div className="pt-1 max-w-3xl mx-auto">
           <div
             onDragOver={(e) => {
@@ -232,9 +254,9 @@ export function HeroDropzoneSection({
                 runFileUpload(Array.from(e.dataTransfer.files));
               }
             }}
-            className={`rounded-2xl border-2 border-dashed p-4 sm:p-6 bg-[#FAF9FE] transition-all duration-200 ${
+            className={`rounded-2xl border-2 border-dashed p-4 sm:p-5 bg-white/95 shadow-sm transition-all duration-200 ${
               isDragging
-                ? "border-[#6C55C7] bg-[#F4F0FF]/75"
+                ? "border-[#6C55C7] bg-[#F4F0FF]/80"
                 : "border-[#D2C9F0] hover:border-[#6C55C7]"
             }`}
           >
@@ -242,7 +264,7 @@ export function HeroDropzoneSection({
               ref={fileInputRef}
               type="file"
               multiple
-              accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.webm"
+              accept=".pdf,.docx,.pptx,.txt,.md,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.webm"
               className="hidden"
               onChange={(e) => {
                 if (e.target.files && e.target.files.length > 0) {
@@ -254,26 +276,33 @@ export function HeroDropzoneSection({
 
             <div
               onClick={() => !uploading && fileInputRef.current?.click()}
-              className="cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-3.5 py-1 text-center sm:text-left"
+              className="cursor-pointer flex flex-col sm:flex-row items-center justify-between gap-3.5 py-1 px-2 text-center sm:text-left"
             >
-              <div className="h-11 w-11 rounded-xl bg-[#6C55C7] text-white flex items-center justify-center shadow-xs shrink-0">
-                {uploading ? (
-                  <Loader2 className="h-5 w-5 animate-spin text-white" />
-                ) : (
-                  <Upload className="h-5 w-5 text-white" />
-                )}
+              <div className="flex flex-col sm:flex-row items-center gap-3.5">
+                <div className="h-11 w-11 rounded-xl bg-[#6C55C7] text-white flex items-center justify-center shadow-xs shrink-0">
+                  {uploading ? (
+                    <Loader2 className="h-5 w-5 animate-spin text-white" />
+                  ) : (
+                    <Upload className="h-5 w-5 text-white" />
+                  )}
+                </div>
+
+                <div>
+                  <p className="font-heading text-sm sm:text-[15px] font-bold text-[#25233A]">
+                    {uploading
+                      ? uploadStatus || "Đang phân tích tài liệu..."
+                      : "Kéo thả PDF, Word, PowerPoint (.pptx), ảnh chụp hoặc bấm để chọn"}
+                  </p>
+                  <p className="font-mono-badge text-[11px] text-[#7C7896] mt-0.5">
+                    Kiểm tra định dạng tự động • Tách chương mục &amp; trích dẫn nguồn gốc
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <p className="font-heading text-sm sm:text-[15px] font-bold text-[#25233A]">
-                  {uploading
-                    ? uploadStatus || "Đang phân tích tài liệu..."
-                    : "Kéo thả file PDF, Word, ảnh chụp bài giảng hoặc bấm để tải lên"}
-                </p>
-                <p className="font-mono-badge text-[11px] sm:text-xs text-[#7C7896] mt-0.5">
-                  Hỗ trợ tải nhiều tệp cùng lúc • Tự động OCR trang scan &amp; trích dẫn nguồn gốc
-                </p>
-              </div>
+              <span className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6C55C7] hover:bg-[#5B44B2] text-white font-heading text-xs font-bold shadow-2xs transition">
+                <span>Tải tài liệu ngay</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
             </div>
 
             {uploadError && (
@@ -291,9 +320,9 @@ export function HeroDropzoneSection({
             )}
 
             {/* 3 Sample Material Triggers */}
-            <div className="mt-4 pt-3.5 border-t border-[#E6E2F2] flex flex-col sm:flex-row items-center justify-center gap-2">
+            <div className="mt-3.5 pt-3 border-t border-[#F1EFFA] flex flex-col sm:flex-row items-center justify-center gap-2">
               <span className="text-xs font-heading font-semibold text-[#6E6A89] whitespace-nowrap">
-                Bấm thử học liệu mẫu:
+                Hoặc bấm thử trực tiếp:
               </span>
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <button
@@ -302,7 +331,7 @@ export function HeroDropzoneSection({
                   className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-heading font-semibold transition ${
                     activePresetKey === "kinh-te-so"
                       ? "border-[#6C55C7] bg-[#6C55C7] text-white shadow-xs"
-                      : "border-[#E6E2F2] bg-white hover:border-[#6C55C7] text-[#25233A]"
+                      : "border-[#E6E2F2] bg-[#FAF9FE] hover:border-[#6C55C7] text-[#25233A]"
                   }`}
                 >
                   <FileText
@@ -321,7 +350,7 @@ export function HeroDropzoneSection({
                   className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-heading font-semibold transition ${
                     activePresetKey === "chuoi-cung-ung"
                       ? "border-[#6C55C7] bg-[#6C55C7] text-white shadow-xs"
-                      : "border-[#E6E2F2] bg-white hover:border-[#6C55C7] text-[#25233A]"
+                      : "border-[#E6E2F2] bg-[#FAF9FE] hover:border-[#6C55C7] text-[#25233A]"
                   }`}
                 >
                   <Presentation
@@ -340,7 +369,7 @@ export function HeroDropzoneSection({
                   className={`whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-heading font-semibold transition ${
                     activePresetKey === "youtube-ai"
                       ? "border-[#6C55C7] bg-[#6C55C7] text-white shadow-xs"
-                      : "border-[#E6E2F2] bg-white hover:border-[#6C55C7] text-[#25233A]"
+                      : "border-[#E6E2F2] bg-[#FAF9FE] hover:border-[#6C55C7] text-[#25233A]"
                   }`}
                 >
                   <Youtube
@@ -366,7 +395,6 @@ export function HeroDropzoneSection({
 
                 return (
                   <div className="mt-4 text-left rounded-2xl bg-white border border-[#E6E2F2] p-4 sm:p-5 space-y-3.5 shadow-sm lumi-subtab-panel">
-                    {/* Header + Tab Switcher + Open CTA */}
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#F1EFFA]">
                       <div className="min-w-0 flex items-start justify-between gap-2">
                         <div className="min-w-0">
@@ -443,7 +471,6 @@ export function HeroDropzoneSection({
                       </div>
                     </div>
 
-                    {/* TAB 1: CORNELL OUTLINE */}
                     {previewTab === "cornell" && (
                       <div className="space-y-2.5">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -564,7 +591,6 @@ export function HeroDropzoneSection({
                       </div>
                     )}
 
-                    {/* TAB 2: FLASHCARD FSRS */}
                     {previewTab === "flashcard" && currentCard && (
                       <div className="space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -722,7 +748,6 @@ export function HeroDropzoneSection({
                       </div>
                     )}
 
-                    {/* TAB 3: RAG CITATION VERIFIER */}
                     {previewTab === "rag" && activeClaim && (
                       <div className="space-y-2.5">
                         <p className="text-xs text-[#585472]">
@@ -845,6 +870,302 @@ export function HeroDropzoneSection({
           </div>
         </div>
 
+        {/* =====================================================================
+            SKILLSYNC-STYLE FLOATING INTERACTIVE DASHBOARD WINDOW SHOWCASE
+           ===================================================================== */}
+        <div className="pt-5 max-w-5xl mx-auto">
+          <div className="rounded-2xl border border-[#DDD4FA] bg-white shadow-xl overflow-hidden text-left">
+            {/* Browser Top Chrome + Live Role Switcher */}
+            <div className="px-4 py-2.5 bg-[#FAF9FE] border-b border-[#E6E2F2] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#F6C5CE]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#F5DAB1]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#B8E6D4]" />
+                <div className="hidden sm:flex items-center gap-2 ml-3 px-3 py-1 rounded-lg bg-white border border-[#E6E2F2] text-[11px] text-[#7C7896]">
+                  <Search className="h-3 w-3 text-[#6C55C7]" />
+                  <span>Tìm kiếm học liệu, Lumi AI Tutor, lộ trình học...</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1 p-0.5 rounded-xl bg-[#F4F0FF] border border-[#DDD4FA]">
+                {(
+                  [
+                    {
+                      id: "student",
+                      label: "Giao diện Sinh viên",
+                      icon: <User className="h-3 w-3" />,
+                    },
+                    {
+                      id: "lecturer",
+                      label: "Giao diện Giảng viên",
+                      icon: <GraduationCap className="h-3 w-3" />,
+                    },
+                    {
+                      id: "parent",
+                      label: "Giao diện Phụ huynh",
+                      icon: <HeartHandshake className="h-3 w-3" />,
+                    },
+                  ] as { id: UserRole; label: string; icon: React.ReactNode }[]
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setShowcaseRole(tab.id)}
+                    className={`whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-heading text-[11px] font-semibold transition ${
+                      showcaseRole === tab.id
+                        ? "bg-[#6C55C7] text-white shadow-2xs"
+                        : "text-[#585472] hover:text-[#25233A]"
+                    }`}
+                  >
+                    {tab.icon}
+                    <span>{tab.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Live Interactive Dashboard Preview Body */}
+            {showcaseRole === "student" && (
+              <div className="grid grid-cols-1 md:grid-cols-12 bg-[#FAF9FE] lumi-subtab-panel">
+                <div className="hidden md:flex md:col-span-3 bg-white border-r border-[#E6E2F2] p-3.5 flex-col justify-between gap-4">
+                  <div className="space-y-1">
+                    {[
+                      { label: "Tổng quan", active: true, icon: <LayoutDashboard className="h-3.5 w-3.5" /> },
+                      { label: "Tài liệu & Đề cương", active: false, icon: <FileText className="h-3.5 w-3.5" /> },
+                      { label: "Flashcard FSRS", active: false, icon: <Layers className="h-3.5 w-3.5" /> },
+                      { label: "Lumi AI Tutor", active: false, icon: <MessageSquare className="h-3.5 w-3.5" /> },
+                      { label: "Smart Learning Path", active: false, icon: <Award className="h-3.5 w-3.5" /> },
+                      { label: "Study Space (Nhóm)", active: false, icon: <Users className="h-3.5 w-3.5" /> },
+                    ].map((it, i) => (
+                      <div
+                        key={i}
+                        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-heading font-semibold ${
+                          it.active
+                            ? "bg-[#F4F0FF] text-[#6C55C7]"
+                            : "text-[#6E6A89]"
+                        }`}
+                      >
+                        {it.icon}
+                        <span>{it.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="rounded-xl bg-[#F4F0FF] p-2.5 text-[11px] text-[#6C55C7] font-semibold">
+                    Cấp độ 12 • 1.730 XP
+                  </div>
+                </div>
+
+                <div className="md:col-span-9 p-4 sm:p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="font-heading text-base font-extrabold text-[#25233A]">
+                        Chào buổi sáng, Khánh Nhi 👋
+                      </div>
+                      <div className="text-xs text-[#6E6A89]">
+                        Lộ trình hôm nay: 6 thẻ FSRS đến hạn • 1 phiên tập trung Pomodoro
+                      </div>
+                    </div>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() =>
+                        onOpenNotebook(
+                          "student",
+                          createPresetNotebook("kinh-te-so")
+                        )
+                      }
+                      rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                    >
+                      Trải nghiệm Phân hệ Sinh viên
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {[
+                      { label: "Cần ôn hôm nay", val: "6 thẻ", sub: "FSRS đến hạn" },
+                      { label: "Bộ học liệu", val: "9 bộ", sub: "Đã trích dẫn RAG" },
+                      { label: "Buổi hoàn thành", val: "16 buổi", sub: "+4 tuần này" },
+                      { label: "Điểm ghi nhớ", val: "89%", sub: "Đang tiến bộ" },
+                    ].map((k, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl bg-white border border-[#E6E2F2] p-3 space-y-1"
+                      >
+                        <div className="text-[11px] text-[#6E6A89] font-semibold">
+                          {k.label}
+                        </div>
+                        <div className="font-mono-badge text-lg font-extrabold text-[#25233A]">
+                          {k.val}
+                        </div>
+                        <div className="text-[10px] text-[#299B72] font-semibold">
+                          {k.sub}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {[
+                      { title: "Kinh tế số & Nền tảng", pct: 78, tag: "Đề cương + Quiz" },
+                      { title: "Quản trị Chuỗi cung ứng", pct: 64, tag: "Flashcard FSRS" },
+                      { title: "AI Tạo sinh & RAG", pct: 92, tag: "Podcast 2 MC" },
+                    ].map((c, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl bg-white border border-[#E6E2F2] p-3 space-y-2"
+                      >
+                        <span className="font-mono-badge text-[10px] px-2 py-0.5 rounded bg-[#F4F0FF] text-[#6C55C7] font-semibold">
+                          {c.tag}
+                        </span>
+                        <div className="font-heading text-xs font-bold text-[#25233A] truncate">
+                          {c.title}
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-[#F1EFFA] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#6C55C7]"
+                            style={{ width: `${c.pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {showcaseRole === "lecturer" && (
+              <div className="grid grid-cols-1 md:grid-cols-12 bg-[#FAF9FE] lumi-subtab-panel">
+                <div className="hidden md:flex md:col-span-3 bg-[#1F1C35] text-white p-3.5 flex-col justify-between gap-4">
+                  <div className="space-y-1">
+                    {[
+                      { label: "Dashboard Giảng viên", active: true },
+                      { label: "Lớp học (Classes)", active: false },
+                      { label: "Sinh viên (273)", active: false },
+                      { label: "Ngân hàng đề Bloom", active: false },
+                      { label: "Giao bài kiểm tra", active: false },
+                      { label: "Phân tích lỗ hổng", active: false },
+                    ].map((it, i) => (
+                      <div
+                        key={i}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-heading font-semibold ${
+                          it.active
+                            ? "bg-[#6C55C7] text-white"
+                            : "text-[#C5C0DC]"
+                        }`}
+                      >
+                        {it.label}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="text-[11px] text-[#C5C0DC]">
+                    TS. Trần Quang Minh • Khoa QTKD
+                  </div>
+                </div>
+
+                <div className="md:col-span-9 p-4 sm:p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="font-heading text-base font-extrabold text-[#25233A]">
+                        Chào mừng trở lại, Giảng viên
+                      </div>
+                      <div className="text-xs text-[#6E6A89]">
+                        Tình hình giảng dạy hôm nay • 3 lớp đang hoạt động
+                      </div>
+                    </div>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() =>
+                        onOpenNotebook(
+                          "lecturer",
+                          createPresetNotebook("chuoi-cung-ung")
+                        )
+                      }
+                      rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                    >
+                      Mở Phân hệ Giảng viên
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {[
+                      { label: "Lớp quản lý", val: "3 lớp", trend: "+1 học kỳ này" },
+                      { label: "Tổng sinh viên", val: "135 SV", trend: "91% chuyên cần" },
+                      { label: "Đề kiểm tra Bloom", val: "14 đề", trend: "Xuất .docx chuẩn" },
+                      { label: "Hoàn thành bài tập", val: "84%", trend: "+6% tuần này" },
+                    ].map((k, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl bg-white border border-[#E6E2F2] p-3 space-y-1"
+                      >
+                        <div className="text-[11px] text-[#6E6A89] font-semibold">
+                          {k.label}
+                        </div>
+                        <div className="font-mono-badge text-lg font-extrabold text-[#25233A]">
+                          {k.val}
+                        </div>
+                        <div className="text-[10px] text-[#299B72] font-semibold">
+                          {k.trend}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {showcaseRole === "parent" && (
+              <div className="p-4 sm:p-5 bg-[#FAF9FE] space-y-4 lumi-subtab-panel">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="font-heading text-base font-extrabold text-[#25233A]">
+                      Xin chào Phụ huynh 👋 — Đồng hành nhẹ nhàng cùng con
+                    </div>
+                    <div className="text-xs text-[#6E6A89]">
+                      Chỉ hiển thị tiến độ, mục tiêu và kết quả kiểm tra đã được con cấp quyền chia sẻ
+                    </div>
+                  </div>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() =>
+                      onOpenNotebook(
+                        "parent",
+                        createPresetNotebook("kinh-te-so")
+                      )
+                    }
+                    rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                  >
+                    Mở Phân hệ Phụ huynh
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {[
+                    { label: "Thời gian học tuần này", val: "6g 44p", icon: <Clock className="h-3.5 w-3.5 text-[#6C55C7]" /> },
+                    { label: "Mục tiêu hoàn thành", val: "88%", icon: <Award className="h-3.5 w-3.5 text-[#299B72]" /> },
+                    { label: "Môn đang tiến bộ", val: "3 môn", icon: <BookOpen className="h-3.5 w-3.5 text-[#6C55C7]" /> },
+                    { label: "Thông báo mới", val: "2 mục", icon: <Bell className="h-3.5 w-3.5 text-[#E6A23C]" /> },
+                  ].map((k, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl bg-[#F4F0FF]/70 border border-[#DDD4FA] p-3 space-y-1"
+                    >
+                      <div className="flex items-center justify-between text-[11px] text-[#585472] font-semibold">
+                        <span>{k.label}</span>
+                        {k.icon}
+                      </div>
+                      <div className="font-mono-badge text-lg font-extrabold text-[#25233A]">
+                        {k.val}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
         {/* Trust Stats Bar */}
         <div className="pt-1 flex flex-wrap items-center justify-center gap-x-7 gap-y-1.5 text-xs font-medium text-[#6E6A89]">
           <span className="inline-flex items-center gap-1.5">
@@ -853,11 +1174,11 @@ export function HeroDropzoneSection({
           </span>
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5 text-[#6C55C7]" />
-            Ba phân hệ độc lập &amp; phân quyền riêng tư minh bạch
+            Ba phân hệ độc lập &amp; kiểm tra phân quyền ở Backend
           </span>
           <span className="inline-flex items-center gap-1.5">
             <Clock className="h-3.5 w-3.5 text-[#E6A23C]" />
-            Có thể chỉnh sửa &amp; đánh giá mọi kết quả AI
+            Chỉnh sửa, đánh giá &amp; lưu lịch sử mọi kết quả AI
           </span>
         </div>
       </div>

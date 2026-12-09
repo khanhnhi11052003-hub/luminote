@@ -12,7 +12,7 @@ import { StudyNotebook } from "@/types/luminote";
 
 interface QuizStudioProps {
   notebook: StudyNotebook;
-  onCompleteQuiz: (scorePercent: number) => void;
+  onCompleteQuiz: (scorePercent: number, wrongQuestionIds?: string[]) => void;
 }
 
 const BLOOM_STYLE: Record<string, string> = {
@@ -52,7 +52,13 @@ export function QuizStudio({ notebook, onCompleteQuiz }: QuizStudioProps) {
         (acc, q) => acc + (next[q.id] === q.correctIndex ? 1 : 0),
         0
       );
-      onCompleteQuiz(Math.round((totalRight / questions.length) * 100));
+      const wrongIds = questions
+        .filter((q) => next[q.id] !== q.correctIndex)
+        .map((q) => q.id);
+      onCompleteQuiz(
+        Math.round((totalRight / questions.length) * 100),
+        wrongIds
+      );
       setReported(true);
     }
   };

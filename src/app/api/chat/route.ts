@@ -13,7 +13,8 @@ function getClientIp(req: NextRequest): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const customApiKey = req.headers.get("x-gemini-api-key")?.trim() || undefined;
+    const customApiKey =
+      req.headers.get("x-gemini-api-key")?.trim() || undefined;
 
     if (!customApiKey) {
       const ip = getClientIp(req);
@@ -25,8 +26,7 @@ export async function POST(req: NextRequest) {
       if (!rl.allowed) {
         return NextResponse.json(
           {
-            reply: `Lumi đang trò chuyện cùng rất nhiều bạn học khác. Bạn đợi khoảng ${rl.retryAfterSec} giây rồi gửi lại, hoặc gắn Gemini API Key cá nhân ở góc trên phải nhé!`,
-            aiMode: "demo",
+            error: `Lumi AI Tutor đang phục vụ nhiều yêu cầu. Vui lòng thử lại sau ${rl.retryAfterSec} giây.`,
           },
           { status: 429 }
         );
@@ -35,9 +35,14 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const notebookTitle = String(body.notebookTitle || "Tài liệu học tập");
+    const sourceName = body.sourceName ? String(body.sourceName) : undefined;
     const rawText = String(body.rawText || "");
-    const history = (Array.isArray(body.history) ? body.history : []) as ChatMessage[];
-    const userMessage = String(body.userMessage || "").trim().slice(0, 2000);
+    const history = (
+      Array.isArray(body.history) ? body.history : []
+    ) as ChatMessage[];
+    const userMessage = String(body.userMessage || "")
+      .trim()
+      .slice(0, 2500);
 
     if (!userMessage) {
       return NextResponse.json({ error: "Tin nhắn trống." }, { status: 400 });
@@ -45,6 +50,7 @@ export async function POST(req: NextRequest) {
 
     const result = await generateSocraticReply({
       notebookTitle,
+      sourceName,
       rawText,
       history,
       userMessage,
@@ -54,9 +60,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(result);
   } catch (error) {
     console.error("[/api/chat Error]", error);
-    return NextResponse.json(
-      { error: "Trợ lý Lumi đang bận một chút, bạn thử lại nhé!" },
-      { status: 500 }
-    );
+    const msg =
+      error instanceof Error
+        ? error.message
+        : "Không thể kết nối tới Lumi AI Tutor. Vui lòng thử lại.";
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

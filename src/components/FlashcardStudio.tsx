@@ -9,13 +9,18 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
+  Edit3,
+  Plus,
+  Check,
 } from "lucide-react";
 import { Flashcard, StudyNotebook } from "@/types/luminote";
-import { FSRSRating, isCardDue, scheduleFSRS } from "@/lib/fsrs";
+import { createInitialFSRS, FSRSRating, isCardDue, scheduleFSRS } from "@/lib/fsrs";
+import { uid } from "@/lib/utils";
 
 interface FlashcardStudioProps {
   notebook: StudyNotebook;
   onRateCard: (cardId: string, updatedCard: Flashcard) => void;
+  onUpdateFlashcards?: (nextCards: Flashcard[]) => void;
 }
 
 const RATINGS: {
@@ -45,11 +50,20 @@ const RATINGS: {
   },
 ];
 
-export function FlashcardStudio({ notebook, onRateCard }: FlashcardStudioProps) {
+export function FlashcardStudio({
+  notebook,
+  onRateCard,
+  onUpdateFlashcards,
+}: FlashcardStudioProps) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [lastIntervalMsg, setLastIntervalMsg] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [frontDraft, setFrontDraft] = useState("");
+  const [backDraft, setBackDraft] = useState("");
+  const [hintDraft, setHintDraft] = useState("");
 
   const cards = notebook.flashcards;
   const dueCount = useMemo(
@@ -104,6 +118,38 @@ export function FlashcardStudio({ notebook, onRateCard }: FlashcardStudioProps) 
         </div>
 
         <div className="flex items-center gap-2">
+          {onUpdateFlashcards && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setFrontDraft(card.front);
+                  setBackDraft(card.back);
+                  setHintDraft(card.hint || "");
+                  setEditing((e) => !e);
+                  setAdding(false);
+                }}
+                className="lumi-btn px-3 lumi-card inline-flex items-center gap-1 text-xs font-heading font-semibold hover:border-[#6C55C7]"
+              >
+                <Edit3 className="h-3.5 w-3.5 text-[#6C55C7]" />
+                <span>Sửa thẻ</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFrontDraft("");
+                  setBackDraft("");
+                  setHintDraft("");
+                  setAdding((a) => !a);
+                  setEditing(false);
+                }}
+                className="lumi-btn px-3 bg-[#F4F0FF] text-[#6C55C7] border border-[#DDD4FA] inline-flex items-center gap-1 text-xs font-heading font-semibold"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Thêm thẻ</span>
+              </button>
+            </>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -135,6 +181,83 @@ export function FlashcardStudio({ notebook, onRateCard }: FlashcardStudioProps) 
       {lastIntervalMsg && (
         <div className="badge-enrichment text-center text-xs sm:text-sm font-semibold rounded-xl py-3 px-4">
           {lastIntervalMsg}
+        </div>
+      )}
+
+      {(editing || adding) && onUpdateFlashcards && (
+        <div className="lumi-card p-5 space-y-3 border-[#6C55C7]">
+          <div className="font-heading text-sm font-bold text-[#25233A]">
+            {adding ? "Thêm thẻ Flashcard mới" : "Chỉnh sửa thẻ Flashcard hiện tại"}
+          </div>
+          <input
+            type="text"
+            value={frontDraft}
+            onChange={(e) => setFrontDraft(e.target.value)}
+            placeholder="Mặt trước (Câu hỏi / Thuật ngữ ngắn gọn)"
+            className="w-full rounded-xl border border-[#E6E2F2] px-3.5 py-2 text-sm"
+          />
+          <textarea
+            rows={2}
+            value={backDraft}
+            onChange={(e) => setBackDraft(e.target.value)}
+            placeholder="Mặt sau (Đáp án dễ ghi nhớ)"
+            className="w-full rounded-xl border border-[#E6E2F2] px-3.5 py-2 text-sm"
+          />
+          <input
+            type="text"
+            value={hintDraft}
+            onChange={(e) => setHintDraft(e.target.value)}
+            placeholder="Gợi ý (tuỳ chọn)"
+            className="w-full rounded-xl border border-[#E6E2F2] px-3.5 py-2 text-xs"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setEditing(false);
+                setAdding(false);
+              }}
+              className="px-3 py-1.5 rounded-lg text-xs text-[#6E6A89]"
+            >
+              Hủy
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (!frontDraft.trim() || !backDraft.trim()) return;
+                if (adding) {
+                  const newCard: Flashcard = {
+                    id: uid("fc_custom"),
+                    front: frontDraft.trim(),
+                    back: backDraft.trim(),
+                    hint: hintDraft.trim() || undefined,
+                    citation: `${notebook.sourceName} • Tự biên soạn`,
+                    fsrs: createInitialFSRS(),
+                  };
+                  onUpdateFlashcards([...cards, newCard]);
+                  setIndex(cards.length);
+                } else {
+                  const updated = cards.map((c, idx) =>
+                    idx === safeIndex
+                      ? {
+                          ...c,
+                          front: frontDraft.trim(),
+                          back: backDraft.trim(),
+                          hint: hintDraft.trim() || undefined,
+                        }
+                      : c
+                  );
+                  onUpdateFlashcards(updated);
+                }
+                setEditing(false);
+                setAdding(false);
+              }}
+              className="inline-flex items-center gap-1 px-4 py-1.5 rounded-xl bg-[#299B72] text-white text-xs font-heading font-bold"
+            >
+              <Check className="h-3.5 w-3.5" />
+              <span>Lưu thẻ</span>
+            </button>
+          </div>
         </div>
       )}
 

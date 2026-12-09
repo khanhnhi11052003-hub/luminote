@@ -11,12 +11,18 @@ import {
   BookmarkCheck,
   PanelLeftClose,
   PanelLeftOpen,
+  Edit3,
+  Check,
+  Star,
+  MessageSquarePlus,
 } from "lucide-react";
-import { OutlineFormat, StudyNotebook, UserRole } from "@/types/luminote";
+import { OutlineFormat, OutlineSection, StudyNotebook, UserRole } from "@/types/luminote";
 
 interface OutlineViewProps {
   notebook: StudyNotebook;
   role: UserRole;
+  onUpdateNotebook?: (updater: (nb: StudyNotebook) => StudyNotebook) => void;
+  onAskTutor?: (snippet: string) => void;
 }
 
 const FORMATS: { id: OutlineFormat; label: string; icon: React.ReactNode }[] = [
@@ -59,12 +65,50 @@ function parseSourceChunks(rawText: string): SourceChunk[] {
     }));
 }
 
-export function OutlineView({ notebook, role }: OutlineViewProps) {
+export function OutlineView({
+  notebook,
+  role,
+  onUpdateNotebook,
+  onAskTutor,
+}: OutlineViewProps) {
   const [format, setFormat] = useState<OutlineFormat>("cornell");
   const [showEnrichment, setShowEnrichment] = useState(true);
   const [showSourcePane, setShowSourcePane] = useState(true);
   const [highlightedChunkId, setHighlightedChunkId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draftSec, setDraftSec] = useState<OutlineSection | null>(null);
   const chunkRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const startEditSection = (sec: OutlineSection) => {
+    setEditingId(sec.id);
+    setDraftSec({ ...sec });
+  };
+
+  const saveEditSection = () => {
+    if (!draftSec || !onUpdateNotebook) return;
+    onUpdateNotebook((nb) => ({
+      ...nb,
+      outline: {
+        ...nb.outline,
+        sections: nb.outline.sections.map((s) =>
+          s.id === draftSec.id ? draftSec : s
+        ),
+      },
+    }));
+    setEditingId(null);
+    setDraftSec(null);
+  };
+
+  const handleRateQuality = (stars: number) => {
+    if (!onUpdateNotebook) return;
+    onUpdateNotebook((nb) => ({
+      ...nb,
+      qualityRating: {
+        stars,
+        updatedAt: new Date().toISOString(),
+      },
+    }));
+  };
 
   const { outline } = notebook;
   const isParent = role === "parent";
@@ -141,6 +185,34 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {onUpdateNotebook && (
+            <div className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#E6E2F2] bg-white text-xs">
+              <span className="font-heading font-semibold text-[#6E6A89] mr-1">
+                Chất lượng AI:
+              </span>
+              {[1, 2, 3, 4, 5].map((st) => {
+                const activeStar = (notebook.qualityRating?.stars || 0) >= st;
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => handleRateQuality(st)}
+                    title={`Đánh giá ${st} sao`}
+                    className="p-0.5 transition hover:scale-110"
+                  >
+                    <Star
+                      className={`h-3.5 w-3.5 ${
+                        activeStar
+                          ? "text-[#E6A23C] fill-[#E6A23C]"
+                          : "text-[#D2C9F0]"
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {/* Toggle Lumi Mở rộng */}
           <button
             type="button"
@@ -311,19 +383,114 @@ export function OutlineView({ notebook, role }: OutlineViewProps) {
 
                         {/* Notes Column */}
                         <div className="md:col-span-8 p-5 sm:p-7 space-y-3.5">
-                          <h3 className="font-heading text-base sm:text-lg font-bold lumi-heading">
-                            {sec.heading}
-                          </h3>
-                          <p className="text-sm leading-relaxed">{sec.content}</p>
-                          {sec.keyPoints.length > 0 && (
-                            <ul className="space-y-2 pt-1 text-sm">
-                              {sec.keyPoints.map((kp, idx) => (
-                                <li key={idx} className="flex items-start gap-2.5">
-                                  <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#6C55C7] shrink-0" />
-                                  <span>{kp}</span>
-                                </li>
-                              ))}
-                            </ul>
+                          <div className="flex items-start justify-between gap-2">
+                            <h3 className="font-heading text-base sm:text-lg font-bold lumi-heading">
+                              {sec.heading}
+                            </h3>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {onAskTutor && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onAskTutor(
+                                      `Giải thích sâu hơn mục "${sec.heading}": ${sec.content}`
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4F0FF] text-[#6C55C7] text-[11px] font-heading font-semibold hover:bg-[#EAE3FF]"
+                                >
+                                  <MessageSquarePlus className="h-3 w-3" />
+                                  <span>Hỏi Lumi</span>
+                                </button>
+                              )}
+                              {onUpdateNotebook && editingId !== sec.id && (
+                                <button
+                                  type="button"
+                                  onClick={() => startEditSection(sec)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E6E2F2] text-[#585472] hover:border-[#6C55C7] hover:text-[#6C55C7] text-[11px] font-heading font-semibold"
+                                >
+                                  <Edit3 className="h-3 w-3" />
+                                  <span>Sửa</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {editingId === sec.id && draftSec ? (
+                            <div className="space-y-2.5 rounded-xl bg-[#FAF9FE] border border-[#DDD4FA] p-3.5">
+                              <input
+                                type="text"
+                                value={draftSec.heading}
+                                onChange={(e) =>
+                                  setDraftSec({
+                                    ...draftSec,
+                                    heading: e.target.value,
+                                  })
+                                }
+                                className="w-full rounded-lg border border-[#E6E2F2] bg-white px-3 py-1.5 text-xs font-heading font-bold"
+                              />
+                              <input
+                                type="text"
+                                value={draftSec.cue}
+                                onChange={(e) =>
+                                  setDraftSec({
+                                    ...draftSec,
+                                    cue: e.target.value,
+                                  })
+                                }
+                                placeholder="Câu hỏi gợi nhớ (Cue)"
+                                className="w-full rounded-lg border border-[#E6E2F2] bg-white px-3 py-1.5 text-xs"
+                              />
+                              <textarea
+                                rows={3}
+                                value={draftSec.content}
+                                onChange={(e) =>
+                                  setDraftSec({
+                                    ...draftSec,
+                                    content: e.target.value,
+                                  })
+                                }
+                                className="w-full rounded-lg border border-[#E6E2F2] bg-white px-3 py-1.5 text-xs"
+                              />
+                              <div className="flex justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingId(null);
+                                    setDraftSec(null);
+                                  }}
+                                  className="px-3 py-1 rounded-lg text-xs text-[#6E6A89] hover:bg-white"
+                                >
+                                  Hủy
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={saveEditSection}
+                                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#299B72] text-white text-xs font-heading font-bold"
+                                >
+                                  <Check className="h-3.5 w-3.5" />
+                                  <span>Lưu chỉnh sửa</span>
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              <p className="text-sm leading-relaxed">
+                                {sec.content}
+                              </p>
+                              {sec.keyPoints.length > 0 && (
+                                <ul className="space-y-2 pt-1 text-sm">
+                                  {sec.keyPoints.map((kp, idx) => (
+                                    <li
+                                      key={idx}
+                                      className="flex items-start gap-2.5"
+                                    >
+                                      <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#6C55C7] shrink-0" />
+                                      <span>{kp}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </>
                           )}
                         </div>
                       </div>

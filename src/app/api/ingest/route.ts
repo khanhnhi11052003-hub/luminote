@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { extractTextFromFile } from "@/lib/document-parser";
+import {
+  extractTextFromFile,
+  splitTextIntoChapters,
+} from "@/lib/document-parser";
 import {
   extractTextFromMediaWithGemini,
   generateStudyBundle,
 } from "@/lib/gemini";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { extractYouTubeVideoId, fetchYouTubeContent } from "@/lib/youtube";
+import { ExtractedChapter, StudyMaterialKind } from "@/types/luminote";
 
 export const maxDuration = 60;
 
@@ -35,20 +39,20 @@ function guessMimeType(file: File): string {
 export async function POST(req: NextRequest) {
   try {
     const contentType = req.headers.get("content-type") || "";
-    const customApiKey = req.headers.get("x-gemini-api-key")?.trim() || undefined;
+    const customApiKey =
+      req.headers.get("x-gemini-api-key")?.trim() || undefined;
 
-    // Bảo vệ hạn mức khi chia sẻ công khai cho nhiều người dùng chung server key
     if (!customApiKey) {
       const ip = getClientIp(req);
       const rl = checkRateLimit({
         key: `ingest:${ip}`,
-        limit: 12,
+        limit: 15,
         windowMs: 10 * 60 * 1000,
       });
       if (!rl.allowed) {
         return NextResponse.json(
           {
-            error: `Máy chủ đang xử lý nhiều yêu cầu cùng lúc. Vui lòng thử lại sau ${rl.retryAfterSec} giây hoặc nhập Gemini API Key riêng của bạn ở nút 'API Key' góc trên phải để dùng không giới hạn.`,
+            error: `Máy chủ đang xử lý nhiều yêu cầu cùng lúc. Vui lòng thử lại sau ${rl.retryAfterSec} giây hoặc nhập Gemini API Key cá nhân ở nút 'Cấu hình AI'.`,
           },
           { status: 429 }
         );
@@ -56,9 +60,11 @@ export async function POST(req: NextRequest) {
     }
 
     let rawText = "";
-    let sourceName = "Tai_lieu_dan_tay.txt";
-    let sourceType: "pdf" | "docx" | "txt" | "paste" = "paste";
+    let sourceName = "Tai_lieu_hoc_tap.txt";
+    let sourceType: "pdf" | "docx" | "pptx" | "txt" | "paste" = "paste";
     let enrichmentEnabled = true;
+    let selectedOutputs: StudyMaterialKind[] | undefined;
+    let chapters: ExtractedChapter[] | undefined;
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await req.formData();
@@ -73,21 +79,12 @@ export async function POST(req: NextRequest) {
       if (file && file instanceof File && file.size > 0) {
         if (file.size > 15 * 1024 * 1024) {
           return NextResponse.json(
-            { error: "File vượt quá giới hạn 15MB." },
+            { error: "Tệp vượt quá giới hạn 15MB." },
             { status: 400 }
           );
         }
 
         if (IMAGE_OR_AUDIO_EXT.test(file.name)) {
-          if (file.size > 4.4 * 1024 * 1024) {
-            return NextResponse.json(
-              {
-                error:
-                  "Ảnh hoặc file ghi âm vượt quá 4.4MB. Vui lòng chọn ảnh nhẹ hơn hoặc đoạn ghi âm ngắn hơn để xử lý nhanh trên web.",
-              },
-              { status: 400 }
-            );
-          }
           const buf = Buffer.from(await file.arrayBuffer());
           rawText = await extractTextFromMediaWithGemini({
             base64Data: buf.toString("base64"),
@@ -119,16 +116,22 @@ export async function POST(req: NextRequest) {
             rawText = extracted.text;
             sourceName = file.name;
             sourceType = extracted.sourceType;
+            chapters = extracted.chapters;
           }
         }
-      } else if (typeof youtubeUrl === "string" && youtubeUrl.trim().length > 0) {
+      } else if (
+        typeof youtubeUrl === "string" &&
+        youtubeUrl.trim().length > 0
+      ) {
         const yt = await fetchYouTubeContent(youtubeUrl.trim());
         rawText = yt.transcriptText;
         sourceName = `YouTube: ${yt.title}`;
         sourceType = "txt";
-      } else if (typeof pastedText === "string" && pastedText.trim().length > 0) {
+      } else if (
+        typeof pastedText === "string" &&
+        pastedText.trim().length > 0
+      ) {
         const trimmed = pastedText.trim();
-        // Nếu người dùng dán nhầm link YouTube vào ô văn bản -> tự nhận diện luôn!
         if (
           /^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(trimmed) &&
           extractYouTubeVideoId(trimmed)
@@ -142,14 +145,14 @@ export async function POST(req: NextRequest) {
           sourceName =
             typeof titleInput === "string" && titleInput.trim()
               ? titleInput.trim()
-              : "Văn bản ghi chú nhanh";
+              : "Văn bản học tập";
           sourceType = "paste";
         }
       } else {
         return NextResponse.json(
           {
             error:
-              "Vui lòng tải lên một file (.pdf, .docx, .txt, ảnh, ghi âm), dán link YouTube hoặc dán nội dung tài liệu.",
+              "Vui lòng chọn tệp (.pdf, .docx, .pptx, .txt, ảnh), dán link YouTube hoặc dán nội dung tài liệu.",
           },
           { status: 400 }
         );
@@ -157,16 +160,22 @@ export async function POST(req: NextRequest) {
     } else {
       const body = await req.json();
       rawText = String(body.text || "").trim();
-      sourceName = String(body.title || "Văn bản ghi chú nhanh").trim();
+      sourceName = String(body.title || "Tài liệu học tập").trim();
       enrichmentEnabled = body.enrichmentEnabled !== false;
-      sourceType = "paste";
+      sourceType = body.sourceType || "paste";
+      if (Array.isArray(body.selectedOutputs)) {
+        selectedOutputs = body.selectedOutputs as StudyMaterialKind[];
+      }
+      if (Array.isArray(body.chapters)) {
+        chapters = body.chapters as ExtractedChapter[];
+      }
     }
 
     if (rawText.length < 30) {
       return NextResponse.json(
         {
           error:
-            "Nội dung trích xuất quá ngắn (dưới 30 ký tự). Nếu là file PDF scan ảnh không có lớp chữ, hãy chụp ảnh trang đó tải lên hoặc dán văn bản nhé!",
+            "Nội dung trích xuất quá ngắn (dưới 30 ký tự). Vui lòng kiểm tra lại tệp nguồn và bấm Thử lại.",
         },
         { status: 400 }
       );
@@ -177,6 +186,8 @@ export async function POST(req: NextRequest) {
       sourceName,
       sourceType,
       enrichmentEnabled,
+      selectedOutputs,
+      chapters: chapters || splitTextIntoChapters(rawText),
       customApiKey,
     });
 
