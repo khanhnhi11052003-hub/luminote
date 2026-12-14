@@ -56,14 +56,14 @@ export function SkeuomorphicThemeToggle({
       }
       className="relative inline-flex items-center"
     >
-      <div className="hidden sm:block h-9 w-[74px] rounded-full overflow-hidden border border-[#E6E2F2] shadow-2xs">
+      <div className="lumi-shader-toggle hidden sm:block h-9 w-[76px] rounded-full overflow-hidden border border-[#E6E2F2] shadow-2xs">
         <SkeuomorphicToggleCollection
-          key={theme}
           variant="shader"
           mode={theme === "dark" ? "dark" : "light"}
           defaultOn={theme === "dark"}
+          label={theme === "dark" ? "Chế độ Tối" : "Chế độ Sáng"}
           speed={1.0}
-          size={0.55}
+          size={2.1}
           opacity={1.0}
           hue={0}
           saturation={1.0}

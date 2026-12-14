@@ -11,38 +11,76 @@ export interface ExtractedDocument {
   chapters?: ExtractedChapter[];
 }
 
+function parsePptxSlideXml(xmlBuf: Buffer): string[] {
+  const xml = xmlBuf.toString("utf8");
+  return xml
+    .split(/<\/a:p>/gi)
+    .map((p) => {
+      const runs = Array.from(p.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/gi)).map(
+        (m) =>
+          m[1]
+            .replace(/&amp;/g, "&")
+            .replace(/&lt;/g, "<")
+            .replace(/&gt;/g, ">")
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'")
+      );
+      return runs.join("").replace(/\s+/g, " ").trim();
+    })
+    .filter((line) => line.length > 0);
+}
+
 /**
  * Giải nén trực tiếp các tệp ppt/slides/slide*.xml từ file .pptx (định dạng ZIP chuẩn)
- * bằng Node.js built-in zlib mà không cần thư viện native bên ngoài.
+ * bằng Node.js built-in zlib. Đọc qua Central Directory (0x06054b50 -> 0x02014b50)
+ * để xử lý chuẩn cả các file .pptx có ZIP Data Descriptor (bit 3, compressedSize=0 ở Local Header).
  */
 function extractTextFromPptxBuffer(buffer: Buffer): {
   text: string;
   slideCount: number;
 } {
   const slides: { index: number; text: string }[] = [];
-  let offset = 0;
 
-  while (offset + 30 <= buffer.length) {
-    const sig = buffer.readUInt32LE(offset);
-    if (sig !== 0x04034b50) {
-      // Không còn Local File Header (đã tới Central Directory)
+  // Tìm End of Central Directory (EOCD: 0x06054b50) từ cuối file
+  let eocdOffset = -1;
+  const minOffset = Math.max(0, buffer.length - 65557);
+  for (let i = buffer.length - 22; i >= minOffset; i--) {
+    if (buffer.readUInt32LE(i) === 0x06054b50) {
+      eocdOffset = i;
       break;
     }
+  }
 
-    const compression = buffer.readUInt16LE(offset + 8);
-    const compressedSize = buffer.readUInt32LE(offset + 18);
-    const nameLen = buffer.readUInt16LE(offset + 26);
-    const extraLen = buffer.readUInt16LE(offset + 28);
+  if (eocdOffset !== -1) {
+    const cdSize = buffer.readUInt32LE(eocdOffset + 12);
+    const cdOffset = buffer.readUInt32LE(eocdOffset + 16);
+    let ptr = cdOffset;
+    const cdEnd = Math.min(buffer.length, cdOffset + cdSize);
 
-    const nameStart = offset + 30;
-    const fileName = buffer.toString("utf8", nameStart, nameStart + nameLen);
-    const dataStart = nameStart + nameLen + extraLen;
-    const dataEnd = dataStart + compressedSize;
+    while (ptr + 46 <= cdEnd) {
+      if (buffer.readUInt32LE(ptr) !== 0x02014b50) break;
 
-    if (dataEnd > buffer.length) break;
+      const compression = buffer.readUInt16LE(ptr + 10);
+      const compressedSize = buffer.readUInt32LE(ptr + 20);
+      const nameLen = buffer.readUInt16LE(ptr + 28);
+      const extraLen = buffer.readUInt16LE(ptr + 30);
+      const commentLen = buffer.readUInt16LE(ptr + 32);
+      const localHeaderOffset = buffer.readUInt32LE(ptr + 42);
 
-    const slideMatch = fileName.match(/^ppt\/slides\/slide(\d+)\.xml$/i);
-    if (slideMatch && compressedSize > 0) {
+      const fileName = buffer.toString("utf8", ptr + 46, ptr + 46 + nameLen);
+      ptr += 46 + nameLen + extraLen + commentLen;
+
+      const slideMatch = fileName.match(/^ppt\/slides\/slide(\d+)\.xml$/i);
+      if (!slideMatch || compressedSize === 0) continue;
+      if (localHeaderOffset + 30 > buffer.length) continue;
+      if (buffer.readUInt32LE(localHeaderOffset) !== 0x04034b50) continue;
+
+      const lfhNameLen = buffer.readUInt16LE(localHeaderOffset + 26);
+      const lfhExtraLen = buffer.readUInt16LE(localHeaderOffset + 28);
+      const dataStart = localHeaderOffset + 30 + lfhNameLen + lfhExtraLen;
+      const dataEnd = dataStart + compressedSize;
+      if (dataEnd > buffer.length) continue;
+
       try {
         const rawSlice = buffer.subarray(dataStart, dataEnd);
         const xmlBuf =
@@ -53,24 +91,7 @@ function extractTextFromPptxBuffer(buffer: Buffer): {
               : null;
 
         if (xmlBuf) {
-          const xml = xmlBuf.toString("utf8");
-          const paragraphs = xml
-            .split(/<\/a:p>/gi)
-            .map((p) => {
-              const runs = Array.from(
-                p.matchAll(/<a:t[^>]*>([\s\S]*?)<\/a:t>/gi)
-              ).map((m) =>
-                m[1]
-                  .replace(/&amp;/g, "&")
-                  .replace(/&lt;/g, "<")
-                  .replace(/&gt;/g, ">")
-                  .replace(/&quot;/g, '"')
-                  .replace(/&#39;/g, "'")
-              );
-              return runs.join("").replace(/\s+/g, " ").trim();
-            })
-            .filter((line) => line.length > 0);
-
+          const paragraphs = parsePptxSlideXml(xmlBuf);
           if (paragraphs.length > 0) {
             slides.push({
               index: Number(slideMatch[1]),
@@ -79,11 +100,55 @@ function extractTextFromPptxBuffer(buffer: Buffer): {
           }
         }
       } catch {
-        // Bỏ qua slide lỗi nén lẻ nếu data descriptor đặc biệt
+        // Bỏ qua slide lỗi nén lẻ
       }
     }
+  } else {
+    // Fallback duyệt Local File Header nếu không tìm thấy EOCD
+    let offset = 0;
+    while (offset + 30 <= buffer.length) {
+      const sig = buffer.readUInt32LE(offset);
+      if (sig !== 0x04034b50) break;
 
-    offset = dataEnd;
+      const compression = buffer.readUInt16LE(offset + 8);
+      const compressedSize = buffer.readUInt32LE(offset + 18);
+      const nameLen = buffer.readUInt16LE(offset + 26);
+      const extraLen = buffer.readUInt16LE(offset + 28);
+
+      const nameStart = offset + 30;
+      const fileName = buffer.toString("utf8", nameStart, nameStart + nameLen);
+      const dataStart = nameStart + nameLen + extraLen;
+      const dataEnd = dataStart + compressedSize;
+
+      if (dataEnd > buffer.length || compressedSize === 0) break;
+
+      const slideMatch = fileName.match(/^ppt\/slides\/slide(\d+)\.xml$/i);
+      if (slideMatch) {
+        try {
+          const rawSlice = buffer.subarray(dataStart, dataEnd);
+          const xmlBuf =
+            compression === 0
+              ? rawSlice
+              : compression === 8
+                ? zlib.inflateRawSync(rawSlice)
+                : null;
+
+          if (xmlBuf) {
+            const paragraphs = parsePptxSlideXml(xmlBuf);
+            if (paragraphs.length > 0) {
+              slides.push({
+                index: Number(slideMatch[1]),
+                text: paragraphs.join("\n"),
+              });
+            }
+          }
+        } catch {
+          // Bỏ qua slide lỗi nén lẻ
+        }
+      }
+
+      offset = dataEnd;
+    }
   }
 
   slides.sort((a, b) => a.index - b.index);

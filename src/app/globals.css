@@ -289,6 +289,24 @@ h1, h2, h3, h4, .font-heading {
   cursor: not-allowed;
 }
 
+/* ThreeUI Shader Toggle header compact fit */
+.lumi-shader-toggle .shader-toggle {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.lumi-shader-toggle .shader-toggle__switch {
+  min-width: 100%;
+  min-height: 100%;
+  inset: 0;
+  cursor: pointer;
+}
+
+.lumi-shader-toggle .shader-toggle__caption {
+  display: none;
+}
+
 /* Knowledge Separation Badges: Success Green (Source) & Lavender Purple (Enrichment) */
 .badge-source {
   background-color: var(--lumi-success-soft);

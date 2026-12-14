@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { Send, Lightbulb, ShieldCheck, Loader2 } from "lucide-react";
+import { renderInlineBold } from "@/lib/format-inline";
 import { ChatMessage, StudyNotebook } from "@/types/luminote";
 import { uid } from "@/lib/utils";
 
@@ -131,7 +132,9 @@ export function SocraticChat({
                     : "lumi-surface-muted border rounded-bl-md"
                 }`}
               >
-                <p className="whitespace-pre-wrap">{msg.content}</p>
+                <p className="whitespace-pre-wrap">
+                  {renderInlineBold(msg.content)}
+                </p>
                 {msg.citation && (
                   <span className="badge-source inline-block mt-2 text-[10px] font-semibold px-2 py-0.5 rounded-full">
                     [{msg.citation}]

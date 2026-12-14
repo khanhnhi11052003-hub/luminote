@@ -372,7 +372,11 @@ export function ParentWorkspace({
                     <span>Thời gian học tập</span>
                   </div>
                   <div className="font-mono-badge text-xl sm:text-2xl font-extrabold text-[#25233A]">
-                    {auth?.studyTime ? auth.studyTime.formatted : "🔒 Riêng tư"}
+                    {!report
+                      ? "..."
+                      : auth?.studyTime
+                        ? auth.studyTime.formatted
+                        : "🔒 Riêng tư"}
                   </div>
                   <p className="text-[11px] text-[#6E6A89]">
                     {period === "week" ? "Tổng cộng tuần này" : "Tổng cộng tháng này"}
@@ -385,7 +389,11 @@ export function ParentWorkspace({
                     <span>Hoàn thành mục tiêu</span>
                   </div>
                   <div className="font-mono-badge text-xl sm:text-2xl font-extrabold text-[#25233A]">
-                    {auth?.goals ? `${auth.goals.completionPct}%` : "🔒 Riêng tư"}
+                    {!report
+                      ? "..."
+                      : auth?.goals
+                        ? `${auth.goals.completionPct}%`
+                        : "🔒 Riêng tư"}
                   </div>
                   <p className="text-[11px] text-[#6E6A89]">
                     {auth?.goals
@@ -400,9 +408,11 @@ export function ParentWorkspace({
                     <span>Chương mục đã học</span>
                   </div>
                   <div className="font-mono-badge text-xl sm:text-2xl font-extrabold text-[#25233A]">
-                    {auth?.progress
-                      ? `${auth.progress.totalChapters} mục`
-                      : "🔒 Riêng tư"}
+                    {!report
+                      ? "..."
+                      : auth?.progress
+                        ? `${auth.progress.totalChapters} mục`
+                        : "🔒 Riêng tư"}
                   </div>
                   <p className="text-[11px] text-[#6E6A89]">
                     Trên {auth?.progress?.totalDocuments ?? 0} môn học đang theo dõi
@@ -510,7 +520,9 @@ export function ParentWorkspace({
                   <strong>Nội dung cần cải thiện:</strong>{" "}
                   {auth?.quizResults?.some((q) => q.needsImprovement)
                     ? "Một số câu hỏi vận dụng đang được hệ thống xếp lịch ôn lại tự động."
-                    : "Hiện chưa có lỗ hổng kiến thức đáng lo ngại nào trong tuần này."}
+                    : period === "month"
+                      ? "Hiện chưa có lỗ hổng kiến thức đáng lo ngại nào trong tháng này."
+                      : "Hiện chưa có lỗ hổng kiến thức đáng lo ngại nào trong tuần này."}
                 </div>
               </div>
             </div>

@@ -11,6 +11,7 @@ import {
   Send,
   ShieldCheck,
 } from "lucide-react";
+import { renderInlineBold } from "@/lib/format-inline";
 import { ChatMessage, StudyNotebook } from "@/types/luminote";
 import { ErrorState } from "@/components/ui/FeedbackStates";
 import { uid } from "@/lib/utils";
@@ -226,7 +227,9 @@ export function LumiTutorPanel({
                     </div>
                   )}
 
-                  <p className="whitespace-pre-wrap">{msg.content}</p>
+                  <p className="whitespace-pre-wrap">
+                    {renderInlineBold(msg.content)}
+                  </p>
 
                   {!isUser && msg.citation && (
                     <div className="pt-1">
