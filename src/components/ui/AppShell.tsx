@@ -8,17 +8,16 @@ import {
   GraduationCap,
   HeartHandshake,
   Menu,
-  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
   Sparkles,
-  Sun,
   User,
   X,
 } from "lucide-react";
 import { ThemeMode, UserRole } from "@/types/luminote";
 import { SearchInput } from "./Input";
+import { SkeuomorphicThemeToggle } from "./SkeuomorphicThemeToggle";
 import { cn } from "@/lib/utils";
 
 export interface SidebarNavItem {
@@ -283,23 +282,7 @@ export function AppHeader({
           {primaryAction}
 
           {onToggleTheme && role === "student" && (
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              title="Chuyển chế độ Sáng / Tối"
-              className="p-2 rounded-xl border hover:border-[#6C55C7] transition"
-              style={{
-                backgroundColor: "var(--lumi-card)",
-                borderColor: "var(--lumi-border)",
-                color: "var(--lumi-text)",
-              }}
-            >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4 text-[#E6A23C]" />
-              ) : (
-                <Moon className="h-4 w-4 text-[#585472]" />
-              )}
-            </button>
+            <SkeuomorphicThemeToggle theme={theme} onToggle={onToggleTheme} />
           )}
 
           {onOpenSettings && (
