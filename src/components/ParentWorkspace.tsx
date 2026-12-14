@@ -273,15 +273,15 @@ export function ParentWorkspace({
                   <GraduationCap className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-heading text-sm font-bold text-[#25233A] truncate">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="font-heading text-sm font-bold text-[#25233A]">
                       {child.name}
                     </span>
                     <span className="font-mono-badge text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F4F0FF] text-[#6C55C7] shrink-0">
                       {child.badge}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#6E6A89] truncate mt-0.5">
+                  <p className="text-[11px] text-[#6E6A89] mt-0.5 leading-snug">
                     {child.sub}
                   </p>
                 </div>

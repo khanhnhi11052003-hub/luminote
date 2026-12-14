@@ -77,15 +77,49 @@
   --lumi-lavender: #221D3A;
   --lumi-card: #1B182C;
   --lumi-card-muted: #231F38;
-  --lumi-border: rgba(210, 201, 240, 0.15);
-  --lumi-border-strong: rgba(210, 201, 240, 0.28);
+  --lumi-border: rgba(210, 201, 240, 0.16);
+  --lumi-border-strong: rgba(210, 201, 240, 0.3);
   --lumi-navy: #F7F5FF;
   --lumi-text: #F2EFFB;
   --lumi-text-secondary: #C5C0DC;
-  --lumi-muted: #9E98BA;
-  --lumi-primary-soft: rgba(108, 85, 199, 0.22);
+  --lumi-muted: #A9A3C4;
+  --lumi-primary-soft: rgba(108, 85, 199, 0.24);
   --lumi-shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 26px -12px rgba(0, 0, 0, 0.55);
   --lumi-shadow-hover: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Đảm bảo chế độ Tối (Dark Mode) ở Phân hệ Sinh viên luôn đồng bộ độ tương phản cao */
+[data-role="student"][data-theme="dark"] .bg-white {
+  background-color: #1B182C !important;
+}
+[data-role="student"][data-theme="dark"] .bg-\[\#FAF9FE\] {
+  background-color: #231F38 !important;
+}
+[data-role="student"][data-theme="dark"] .bg-\[\#F8F7FC\] {
+  background-color: #131120 !important;
+}
+[data-role="student"][data-theme="dark"] .bg-\[\#F4F0FF\],
+[data-role="student"][data-theme="dark"] .bg-\[\#F4F0FF\]\/55 {
+  background-color: rgba(108, 85, 199, 0.22) !important;
+}
+[data-role="student"][data-theme="dark"] .bg-\[\#F1EFFA\],
+[data-role="student"][data-theme="dark"] .bg-\[\#EAE6F8\] {
+  background-color: #2D2847 !important;
+}
+[data-role="student"][data-theme="dark"] .text-\[\#25233A\] {
+  color: #F2EFFB !important;
+}
+[data-role="student"][data-theme="dark"] .text-\[\#585472\],
+[data-role="student"][data-theme="dark"] .text-\[\#6E6A89\],
+[data-role="student"][data-theme="dark"] .text-\[\#7C7896\] {
+  color: #B8B2D4 !important;
+}
+[data-role="student"][data-theme="dark"] .border-\[\#E6E2F2\],
+[data-role="student"][data-theme="dark"] .border-\[\#F1EFFA\] {
+  border-color: rgba(210, 201, 240, 0.16) !important;
+}
+[data-role="student"][data-theme="dark"] .border-\[\#DDD4FA\] {
+  border-color: rgba(168, 150, 240, 0.32) !important;
 }
 
 [data-role="lecturer"] {
