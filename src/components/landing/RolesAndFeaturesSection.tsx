@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
@@ -12,15 +13,9 @@ import {
   Presentation,
   User,
 } from "lucide-react";
-import { UserRole } from "@/types/luminote";
+import { saveRole } from "@/lib/storage";
 
-interface RolesAndFeaturesSectionProps {
-  onGoToRole: (role: UserRole) => void;
-}
-
-export function RolesAndFeaturesSection({
-  onGoToRole,
-}: RolesAndFeaturesSectionProps) {
+export function RolesAndFeaturesSection() {
   return (
     <>
       {/* =====================================================================
@@ -44,9 +39,9 @@ export function RolesAndFeaturesSection({
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Student Subsystem Card */}
-          <button
-            type="button"
-            onClick={() => onGoToRole("student")}
+          <Link
+            href="/student"
+            onClick={() => saveRole("student")}
             className="group text-left lumi-card-interactive p-7 flex flex-col justify-between gap-6"
           >
             <div className="space-y-4">
@@ -79,12 +74,12 @@ export function RolesAndFeaturesSection({
               <span>Vào Phân hệ Sinh viên</span>
               <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition" />
             </div>
-          </button>
+          </Link>
 
           {/* Lecturer Subsystem Card */}
-          <button
-            type="button"
-            onClick={() => onGoToRole("lecturer")}
+          <Link
+            href="/lecturer"
+            onClick={() => saveRole("lecturer")}
             className="group text-left lumi-card-interactive p-7 flex flex-col justify-between gap-6"
           >
             <div className="space-y-4">
@@ -117,12 +112,12 @@ export function RolesAndFeaturesSection({
               <span>Vào Phân hệ Giảng viên</span>
               <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition" />
             </div>
-          </button>
+          </Link>
 
           {/* Parent Subsystem Card */}
-          <button
-            type="button"
-            onClick={() => onGoToRole("parent")}
+          <Link
+            href="/parent"
+            onClick={() => saveRole("parent")}
             className="group text-left lumi-card-interactive p-7 flex flex-col justify-between gap-6"
           >
             <div className="space-y-4">
@@ -155,7 +150,7 @@ export function RolesAndFeaturesSection({
               <span>Vào Phân hệ Phụ huynh</span>
               <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition" />
             </div>
-          </button>
+          </Link>
         </div>
       </section>
 

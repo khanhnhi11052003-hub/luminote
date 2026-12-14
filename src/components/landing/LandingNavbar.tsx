@@ -1,29 +1,20 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { UserRole } from "@/types/luminote";
-import { Button } from "@/components/ui/Button";
+import { saveRole } from "@/lib/storage";
 
-const ROLES: { id: UserRole; label: string }[] = [
-  { id: "student", label: "Sinh viên" },
-  { id: "lecturer", label: "Giảng viên" },
-  { id: "parent", label: "Phụ huynh" },
+const SUBSYSTEM_LINKS: { id: UserRole; label: string; href: string }[] = [
+  { id: "student", label: "Sinh viên", href: "/student" },
+  { id: "lecturer", label: "Giảng viên", href: "/lecturer" },
+  { id: "parent", label: "Phụ huynh", href: "/parent" },
 ];
 
-interface LandingNavbarProps {
-  role: UserRole;
-  onRoleChange: (role: UserRole) => void;
-  onGoToRole: (role: UserRole) => void;
-}
-
-export function LandingNavbar({
-  role,
-  onRoleChange,
-  onGoToRole,
-}: LandingNavbarProps) {
+export function LandingNavbar() {
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E6E2F2] bg-white/92 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#E6E2F2] bg-white/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <a href="#top" className="flex items-center gap-2.5 shrink-0 group">
           <div className="h-9 w-9 rounded-xl bg-[#6C55C7] flex items-center justify-center shadow-xs group-hover:bg-[#5B44B2] transition">
@@ -40,14 +31,11 @@ export function LandingNavbar({
         </a>
 
         <nav className="hidden lg:flex items-center gap-6 text-sm font-heading font-semibold text-[#585472]">
-          <a href="#roles" className="whitespace-nowrap hover:text-[#6C55C7] transition">
-            Ba phân hệ
-          </a>
           <a href="#features" className="whitespace-nowrap hover:text-[#6C55C7] transition">
-            Chức năng AI
+            Tính năng AI
           </a>
           <a href="#workflow" className="whitespace-nowrap hover:text-[#6C55C7] transition">
-            Quy trình 8 bước
+            Quy trình
           </a>
           <a href="#testimonials" className="whitespace-nowrap hover:text-[#6C55C7] transition">
             Đánh giá
@@ -60,32 +48,28 @@ export function LandingNavbar({
           </a>
         </nav>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <div className="hidden md:flex items-center gap-0.5 p-1 rounded-xl bg-[#F4F0FF] border border-[#DDD4FA]">
-            {ROLES.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => onRoleChange(r.id)}
-                className={`whitespace-nowrap px-3 py-1 rounded-lg font-heading text-xs font-semibold transition ${
-                  role === r.id
-                    ? "bg-white text-[#6C55C7] shadow-2xs"
-                    : "text-[#6E6A89] hover:text-[#25233A]"
-                }`}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-[#F4F0FF] border border-[#DDD4FA]">
+            {SUBSYSTEM_LINKS.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                onClick={() => saveRole(item.id)}
+                className="whitespace-nowrap px-3 py-1.5 rounded-lg font-heading text-xs font-semibold text-[#585472] hover:bg-white hover:text-[#6C55C7] hover:shadow-2xs transition"
               >
-                {r.label}
-              </button>
+                {item.label}
+              </Link>
             ))}
           </div>
 
-          <Button
-            variant="primary"
-            size="md"
-            onClick={() => onGoToRole(role)}
-            rightIcon={<ArrowRight className="h-4 w-4" />}
+          <Link
+            href="/student"
+            onClick={() => saveRole("student")}
+            className="whitespace-nowrap inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6C55C7] hover:bg-[#5B44B2] text-white font-heading text-xs sm:text-sm font-semibold shadow-xs transition"
           >
-            Vào không gian học
-          </Button>
+            <span>Bắt đầu ngay</span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
+          </Link>
         </div>
       </div>
     </header>

@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
-import { UserRole } from "@/types/luminote";
-import { Button } from "@/components/ui/Button";
+import { saveRole } from "@/lib/storage";
 
 const FAQS = [
   {
@@ -28,11 +28,7 @@ const FAQS = [
   },
 ];
 
-interface FaqAndFooterSectionProps {
-  onGoToRole: (role: UserRole) => void;
-}
-
-export function FaqAndFooterSection({ onGoToRole }: FaqAndFooterSectionProps) {
+export function FaqAndFooterSection() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
@@ -96,28 +92,20 @@ export function FaqAndFooterSection({ onGoToRole }: FaqAndFooterSectionProps) {
             Chọn ngay phân hệ phù hợp với vai trò của bạn để trải nghiệm hệ thống hóa kiến thức bằng AI minh bạch, dễ sử dụng và chuẩn sư phạm.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Button
-              variant="primary"
-              size="lg"
-              onClick={() => onGoToRole("student")}
-              rightIcon={<ArrowRight className="h-4 w-4" />}
+            <Link
+              href="/student"
+              onClick={() => saveRole("student")}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#6C55C7] hover:bg-[#5B44B2] text-white font-heading text-sm sm:text-base font-bold shadow-xs transition"
             >
-              Bắt đầu với Sinh viên
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => onGoToRole("lecturer")}
+              <span>Khám phá LumiNote miễn phí</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <a
+              href="#pricing"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-[#E6E2F2] hover:border-[#6C55C7] text-[#25233A] font-heading text-sm sm:text-base font-semibold transition"
             >
-              Dành cho Giảng viên
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => onGoToRole("parent")}
-            >
-              Dành cho Phụ huynh
-            </Button>
+              Xem bảng giá
+            </a>
           </div>
         </div>
       </section>
@@ -175,31 +163,31 @@ export function FaqAndFooterSection({ onGoToRole }: FaqAndFooterSectionProps) {
             </div>
             <ul className="space-y-2">
               <li>
-                <button
-                  type="button"
-                  onClick={() => onGoToRole("student")}
+                <Link
+                  href="/student"
+                  onClick={() => saveRole("student")}
                   className="hover:text-white transition"
                 >
                   Phân hệ Sinh viên (/student)
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onGoToRole("lecturer")}
+                <Link
+                  href="/lecturer"
+                  onClick={() => saveRole("lecturer")}
                   className="hover:text-white transition"
                 >
                   Phân hệ Giảng viên (/lecturer)
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onGoToRole("parent")}
+                <Link
+                  href="/parent"
+                  onClick={() => saveRole("parent")}
                   className="hover:text-white transition"
                 >
                   Phân hệ Phụ huynh (/parent)
-                </button>
+                </Link>
               </li>
             </ul>
           </div>

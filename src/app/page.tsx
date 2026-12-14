@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { useRouter } from "next/navigation";
 import { StudyNotebook, UserRole } from "@/types/luminote";
 import { loadNotebooks, saveNotebooks, saveRole } from "@/lib/storage";
@@ -18,7 +18,6 @@ const ROLE_ROUTE_MAP: Record<UserRole, string> = {
 
 export default function LandingPage() {
   const router = useRouter();
-  const [role, setRole] = useState<UserRole>("student");
 
   const navigateToSubsystem = (
     targetRole: UserRole,
@@ -40,28 +39,20 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F7FC] text-[#25233A]">
-      <LandingNavbar
-        role={role}
-        onRoleChange={setRole}
-        onGoToRole={(r) => navigateToSubsystem(r)}
-      />
+      <LandingNavbar />
 
       <HeroDropzoneSection
-        role={role}
+        role="student"
         onOpenNotebook={(r, nb) => navigateToSubsystem(r, nb)}
       />
 
-      <RolesAndFeaturesSection
-        onGoToRole={(r) => navigateToSubsystem(r)}
-      />
+      <RolesAndFeaturesSection />
 
       <WorkflowAndPricingSection
         onGoToRole={(r) => navigateToSubsystem(r)}
       />
 
-      <FaqAndFooterSection
-        onGoToRole={(r) => navigateToSubsystem(r)}
-      />
+      <FaqAndFooterSection />
     </div>
   );
 }
